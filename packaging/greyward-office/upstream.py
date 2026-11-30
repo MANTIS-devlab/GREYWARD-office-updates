@@ -5,7 +5,9 @@ signed DNF repository can supply installable updates to the operating system.
 """
 import datetime as dt
 import json
+import os
 import re
+import urllib.error
 import urllib.request
 
 REPOSITORIES = frozenset(('wordcraft', 'gridcraft', 'pdfcraft', 'deckcraft'))
@@ -17,15 +19,29 @@ def request_json(repository, suffix):
     if repository not in REPOSITORIES or not re.fullmatch(r'releases(?:\?per_page=20|/tags/v[0-9.]+)', suffix):
         raise ValueError('Unapproved ArtCraft release endpoint')
     url = f'https://api.github.com/repos/storytold/{repository}/{suffix}'
-    request = urllib.request.Request(url, headers={
+    headers = {
         'Accept': 'application/vnd.github+json',
         'User-Agent': 'GREYWARD-Office-release-check',
         'X-GitHub-Api-Version': '2022-11-28',
-    })
-    with urllib.request.urlopen(request, timeout=20) as response:
-        if response.geturl() != url:
-            raise ValueError('Unexpected release API redirect')
-        data = response.read(LIMIT + 1)
+    }
+
+    def read(token=None):
+        request = urllib.request.Request(url, headers=headers)
+        if token:
+            request.add_unredirected_header('Authorization', 'Bearer ' + token)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if response.geturl() != url:
+                raise ValueError('Unexpected release API redirect')
+            return response.read(LIMIT + 1)
+
+    token = os.environ.get('OFFICE_RELEASE_READ_TOKEN')
+    try:
+        data = read(token)
+    except urllib.error.HTTPError as error:
+        if not token or error.code not in (401, 403, 404) or (error.headers or {}).get('X-RateLimit-Remaining') == '0':
+            raise
+        # A repository-scoped token can lack access to a public upstream.
+        data = read()
     if len(data) > LIMIT:
         raise ValueError('Release metadata exceeds the bounded response limit')
     return json.loads(data)

@@ -295,6 +295,8 @@
     "packaging/greyward-office/vendor_inputs.py": "a9091cd09308f41a351f23e3a0889bebe89a10342202a2c9d2734611c9894507",
     "packaging/greyward-office/automation/model.py": "26d19a98c28b401b536faffe4a139d27c56751fbe5f64dd5a6f6628b79ee282f",
     "packaging/greyward-office/automation/Containerfile": "56e73851225cf33022b0fce4f6292f340b7b96f4cbee4395f32a32d62334626e",
-    "packaging/greyward-office/automation/dependency-policy.json": "4f17760fec051a7a3fef801f9e99306f836f8843321547001fb6e6d9ad505816"
+    "packaging/greyward-office/automation/dependency-policy.json": "4f17760fec051a7a3fef801f9e99306f836f8843321547001fb6e6d9ad505816",
+    "packaging/greyward-office/upstream.py": "46b7f19adf4c9db9a0de1b845fb9f1b022c3f5c3f171d8bf570f66e4aab8bbfc",
+    "packaging/greyward-office/automation/workflow.yml": "1c01535cc43659ad7e3af1c3156b235daec7360f61f5d8a3ee1405b96a5524da"
   }
 }

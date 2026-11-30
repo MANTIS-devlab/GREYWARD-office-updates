@@ -2,6 +2,7 @@ import datetime as dt
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('office_upstream', ROOT / 'packaging/greyward-office/upstream.py')
@@ -17,6 +18,18 @@ def release(version='0.11.0', repository='wordcraft', **extra):
 
 
 class StableOfficeReleases(unittest.TestCase):
+    def test_scoped_api_token_is_not_forwarded_on_redirect(self):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = 'https://api.github.com/repos/storytold/wordcraft/releases?per_page=20'
+        response.read.return_value = b'[]'
+        with patch.dict(upstream.os.environ, {'OFFICE_RELEASE_READ_TOKEN': 'test-token'}), \
+                patch.object(upstream.urllib.request, 'urlopen', return_value=response) as open_url:
+            self.assertEqual(upstream.request_json('wordcraft', 'releases?per_page=20'), [])
+            request = open_url.call_args.args[0]
+            self.assertEqual(request.unredirected_hdrs.get('Authorization'), 'Bearer test-token')
+            self.assertNotIn('Authorization', request.headers)
+
     def test_semantic_latest_ignores_preview_and_out_of_order_feed(self):
         values = [release('0.9.9'), release('0.12.0', prerelease=True), release('0.11.0'), release('0.10.9')]
         actual = upstream.latest_release('wordcraft', lambda *_: values, NOW)

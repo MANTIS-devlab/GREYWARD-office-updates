@@ -57,6 +57,7 @@ jobs:
       - run: python3 -m unittest tests.test_office_automation tests.test_office_upstream
       - id: candidate
         env:
+          OFFICE_RELEASE_READ_TOKEN: ${{ github.token }}
           GENERATION: ${{ needs.gate.outputs.generation }}
           BOOTSTRAP: ${{ needs.gate.outputs.bootstrap }}
         run: |
