@@ -43,6 +43,10 @@ find . -type f -name '*.rs' -exec chmod a-x {} +
 test "$(rustc --version | cut -d' ' -f2)" = '@rustVersion@'
 test "$(%{cargo} --version | cut -d' ' -f2)" = '@rustVersion@'
 export CARGO_BUILD_JOBS=2
+if test -d "$PWD/greyward-cargo-home"; then
+  export CARGO_HOME="$PWD/greyward-cargo-home"
+  export CARGO_CACHE_AUTO_CLEAN_FREQUENCY=never
+fi
 export CRAFT_FONTS_DIR="$PWD/greyward-fonts"
 export CRAFT_FONTS_REQUIRED=1
 if test -d "$PWD/greyward-language"; then
@@ -101,6 +105,10 @@ printf '%s\n' 'GREYWARD @name@ is based on @upstream@ by the ArtCraft team.' \
 
 %check
 export CARGO_BUILD_JOBS=2
+if test -d "$PWD/greyward-cargo-home"; then
+  export CARGO_HOME="$PWD/greyward-cargo-home"
+  export CARGO_CACHE_AUTO_CLEAN_FREQUENCY=never
+fi
 export CRAFT_FONTS_DIR="$PWD/greyward-fonts"
 export CRAFT_FONTS_REQUIRED=1
 if test -d "$PWD/greyward-language"; then

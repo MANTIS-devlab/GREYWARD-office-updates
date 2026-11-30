@@ -82,7 +82,7 @@ jobs:
       max-parallel: 1
       fail-fast: true
       matrix:
-        slug: [writer, sheets, pdf, slides]
+        slug: [pdf, slides, writer, sheets]
     uses: ./.github/workflows/office-app.yml
     permissions:
       contents: write

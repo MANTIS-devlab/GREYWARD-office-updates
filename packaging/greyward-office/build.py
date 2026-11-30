@@ -16,7 +16,7 @@ import tarfile
 
 from automation.model import check_dependencies
 from prepare import prepare, digest
-from vendor_inputs import prune_unused
+from vendor_inputs import fetch_offline_cache, has_source_collisions, prune_unused, seal_offline_cache
 
 
 from artwork import MIMES
@@ -43,36 +43,49 @@ def build(args):
     env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = '16'
     # A separate shared target speeds sequential builds, but never enters the SRPM.
     env['CARGO_TARGET_DIR'] = str(args.target.resolve())
-    config = tree / '.cargo/config.toml'
-    # Preserve existing linker/target settings, append source redirection only.
-    config.parent.mkdir(exist_ok=True)
-    result = subprocess.run(['cargo', 'vendor', '--locked', '--versioned-dirs', 'greyward-vendor'],
-                            cwd=tree, env=env, text=True, stdout=subprocess.PIPE, check=True)
-    with config.open('a') as stream:
-        stream.write('\n' + result.stdout)
-    notices = tree / 'greyward-licenses'
-    notices.mkdir()
-    # Preserve bundled dependency/font notices alongside the application license.
-    for folder in (tree / 'greyward-vendor', tree / 'greyward-fonts', tree / 'greyward-language', tree / 'assets', tree / 'crates', tree / 'vendor', tree / 'licenses'):
-        for source in folder.rglob('*'):
-            name = source.name.lower()
-            license_name = re.search(r'(^|[-_])(unlicense|license|licence|copying|copyright|notice|ofl|attribution)([._-]|$)', name)
-            if source.is_file() and license_name and source.suffix.lower() not in {'.rs', '.c', '.h', '.cpp', '.py', '.js', '.toml', '.json'}:
-                target = notices / source.relative_to(tree)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, target)
+    cache = None
+    vendor = tree / 'greyward-vendor'
+    if has_source_collisions(tree / 'Cargo.lock'):
+        print('Cargo lock contains identical crate names/versions from distinct sources; using the locked offline cache',
+              flush=True)
+        cache = fetch_offline_cache(tree, env)
+        env['CARGO_HOME'] = str(cache)
+        env['CARGO_CACHE_AUTO_CLEAN_FREQUENCY'] = 'never'
+        dependency_folders = (cache / 'git/checkouts', cache / 'registry/src')
+    else:
+        config = tree / '.cargo/config.toml'
+        # Preserve existing linker/target settings, append source redirection only.
+        config.parent.mkdir(exist_ok=True)
+        result = subprocess.run(['cargo', 'vendor', '--locked', '--versioned-dirs', vendor.name],
+                                cwd=tree, env=env, text=True, stdout=subprocess.PIPE, check=True)
+        with config.open('a') as stream:
+            stream.write('\n' + result.stdout)
+        dependency_folders = (vendor,)
     metadata = subprocess.check_output(['cargo', 'metadata', '--locked', '--offline', '--format-version=1'],
-                                        cwd=tree, env=env, text=True)
+                                       cwd=tree, env=env, text=True)
     packages = json.loads(metadata)['packages']
     dependency_policy = repo / 'packaging/greyward-office/automation/dependency-policy.json'
     check_dependencies(json.loads(dependency_policy.read_text()), packages)
+    notices = tree / 'greyward-licenses'
+    notices.mkdir()
+    # Preserve bundled dependency/font notices alongside the application license.
+    for folder in (*dependency_folders, *(tree / name for name in
+                   ('greyward-fonts', 'greyward-language', 'assets', 'crates', 'vendor', 'licenses'))):
+        for source in folder.rglob('*'):
+            name = source.name.lower()
+            license_name = re.search(r'(^|[-_])(unlicense|license|licence|copying|copyright|notice|ofl|attribution)([._-]|$)', name)
+            if license_name and not source.is_symlink() and source.is_file() and source.suffix.lower() not in {'.rs', '.c', '.h', '.cpp', '.py', '.js', '.toml', '.json'}:
+                target = notices / source.relative_to(tree)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
     (notices / 'dependencies.json').write_text(json.dumps([
         {k: p.get(k) for k in ('name', 'version', 'source', 'license', 'license_file', 'repository')}
         for p in packages], indent=2) + '\n')
     provenance = json.loads((tree / 'greyward-provenance.json').read_text())
     provenance['cargoPreparation'] = cargo_preparation
-    provenance['vendoredInputs'] = {p.relative_to(tree / 'greyward-vendor').as_posix(): digest(p)
-                                  for p in sorted((tree / 'greyward-vendor').rglob('.cargo-checksum.json'))}
+    provenance['cargoSourceMode'] = 'locked-cache' if cache is not None else 'directory-vendor'
+    provenance['vendoredInputs'] = seal_offline_cache(cache) if cache is not None else {
+        p.relative_to(vendor).as_posix(): digest(p) for p in sorted(vendor.rglob('.cargo-checksum.json'))}
     (tree / 'greyward-provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
     for directory in ('BUILD', 'BUILDROOT', 'RPMS', 'SOURCES', 'SPECS', 'SRPMS', 'tmp'):
         (output / directory).mkdir(parents=True, exist_ok=True)

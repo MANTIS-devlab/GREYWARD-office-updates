@@ -29,5 +29,9 @@ in place. GREYWARD icons and marks are installed from the packaging assets.
 License checks accept a moved notice when its bytes and asset references still
 match, and retain notices for approved third-party terms.
 
+When Cargo locks two dependencies with the same crate name and version to
+different sources, the RPM uses an isolated offline Cargo cache. The build
+keeps both pinned inputs and records their checksums in its provenance.
+
 
 This repository is a reviewed component export of [GREYWARD](https://github.com/MANTIS-devlab/GREYWARD), not a development-machine image.

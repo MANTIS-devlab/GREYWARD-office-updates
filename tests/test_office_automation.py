@@ -383,6 +383,53 @@ class NoticePolicyTests(unittest.TestCase):
 
 
 class VendorInputTests(unittest.TestCase):
+    def test_source_collision_requires_same_name_and_version_from_distinct_sources(self):
+        from vendor_inputs import has_source_collisions
+        entry = '\n[[package]]\nname = "winprint"\nversion = "{version}"\n'
+        git = 'source = "git+https://example.invalid/winprint?rev={rev}#{rev}"\n'
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'Cargo.lock'
+            first = entry.format(version='0.2.1') + git.format(rev='a' * 40)
+            for second in (entry.format(version='0.2.1'),
+                           entry.format(version='0.2.2') + git.format(rev='b' * 40)):
+                path.write_text(first + second, encoding='utf-8')
+                self.assertFalse(has_source_collisions(path))
+            path.write_text(first + entry.format(version='0.2.1') + git.format(rev='b' * 40),
+                            encoding='utf-8')
+            self.assertTrue(has_source_collisions(path))
+
+    def test_cache_seal_keeps_archives_and_git_objects_without_expanded_sources(self):
+        from unittest.mock import patch
+        from vendor_inputs import fetch_offline_cache, seal_offline_cache
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = Path(temporary) / 'source'
+            tree.mkdir()
+
+            def fetch(command, *, cwd, check, env):
+                self.assertEqual(command, ['cargo', 'fetch', '--locked'])
+                self.assertEqual(cwd, tree)
+                self.assertTrue(check)
+                home = Path(env['CARGO_HOME'])
+                self.assertNotEqual(home, tree / 'greyward-cargo-home')
+                files = ('registry/cache/dependency.crate', 'registry/index/config.json',
+                         'git/db/dependency/HEAD', 'registry/src/transient', 'credentials.toml')
+                for file in files:
+                    path = home / file
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b'fixture')
+
+            with patch('vendor_inputs.subprocess.run', side_effect=fetch):
+                cache = fetch_offline_cache(tree, {'CARGO_HOME': 'personal'})
+            for transient in ('registry/src', 'git/checkouts'):
+                (cache / transient).mkdir(parents=True)
+                (cache / transient / 'temporary').write_bytes(b'transient')
+            (cache / '.package-cache').touch()
+            receipts = seal_offline_cache(cache)
+            self.assertEqual(set(receipts), {'registry/cache/dependency.crate', 'registry/index/config.json',
+                                             'git/db/dependency/HEAD'})
+            self.assertEqual(set(receipts.values()), {hashlib.sha256(b'fixture').hexdigest()})
+            self.assertFalse((cache / 'credentials.toml').exists())
+
     def fixture(self, root):
         revision = 'a' * 40
         manifest = ('[package]\nname="example"\nversion="1.0.0"\n'
