@@ -404,6 +404,7 @@ class VendorInputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             tree = Path(temporary) / 'source'
             tree.mkdir()
+            (tree / 'Cargo.lock').write_text('package = []\n', encoding='utf-8')
 
             def fetch(command, *, cwd, check, env):
                 self.assertEqual(command, ['cargo', 'fetch', '--locked'])
@@ -412,7 +413,7 @@ class VendorInputTests(unittest.TestCase):
                 home = Path(env['CARGO_HOME'])
                 self.assertNotEqual(home, tree / 'greyward-cargo-home')
                 files = ('registry/cache/dependency.crate', 'registry/index/config.json',
-                         'git/db/dependency/HEAD', 'registry/src/transient', 'credentials.toml')
+                         'registry/src/transient', 'credentials.toml')
                 for file in files:
                     path = home / file
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -425,8 +426,7 @@ class VendorInputTests(unittest.TestCase):
                 (cache / transient / 'temporary').write_bytes(b'transient')
             (cache / '.package-cache').touch()
             receipts = seal_offline_cache(cache)
-            self.assertEqual(set(receipts), {'registry/cache/dependency.crate', 'registry/index/config.json',
-                                             'git/db/dependency/HEAD'})
+            self.assertEqual(set(receipts), {'registry/cache/dependency.crate', 'registry/index/config.json'})
             self.assertEqual(set(receipts.values()), {hashlib.sha256(b'fixture').hexdigest()})
             self.assertFalse((cache / 'credentials.toml').exists())
 
@@ -709,6 +709,42 @@ class OrchestrationTests(unittest.TestCase):
     def test_duplicate_remote_ids_block_cleanup(self):
         _, state, _ = self.state(); state['generations'][0]['releaseId'] = state['generations'][1]['releaseId']
         with self.assertRaises(ValueError): model.validate_state(state)
+
+    def test_only_a_confirmed_failed_own_run_can_release_a_young_private_draft(self):
+        import release
+        from unittest.mock import Mock
+
+        policy, state, now = self.state()
+        state['generations'] = state['generations'][1:]
+        state['pending'] = {'createdAt': model.timestamp(now), 'tag': 'office-f44-x86_64-g5',
+                            'tagCommit': 'c' * 40, 'releaseId': 105}
+        state.update(attemptRun='123', reservedGeneration=5)
+        run = dict(id=123, status='completed', conclusion='failure', path='.github/workflows/office.yml',
+                   head_branch='main', head_sha='c' * 40, head_repository={'full_name': release.REPOSITORY})
+        draft = dict(id=105, tag_name=state['pending']['tag'], target_commitish='c' * 40, draft=True)
+        api = Mock()
+        api.content.return_value = (release.snapshot_url(state['metadataCommit'], state['current']) + '\n').encode()
+        def request(path, method='GET', **kwargs):
+            if method == 'DELETE':
+                self.assertEqual(path, '/releases/105')
+            elif path == '/actions/runs/123':
+                return run
+            elif path == '/releases/105':
+                return draft
+            return None
+        api.request.side_effect = request
+        self.assertEqual(release.clean(api, policy, state, now)[1], [])
+        for field, value in (('status', 'in_progress'), ('conclusion', 'success'), ('head_sha', 'd' * 40)):
+            with patch.dict(run, {field: value}):
+                self.assertEqual(release.clean(api, policy, state, now, apply=True, recover_failed=True)[1], [])
+        with patch.dict(draft, {'draft': False}):
+            self.assertEqual(release.clean(api, policy, state, now, apply=True, recover_failed=True)[1], [])
+        api.commit.assert_not_called()
+        recovered, plan = release.clean(api, policy, state, now, apply=True, recover_failed=True)
+        self.assertEqual([row['releaseId'] for row in plan], [105])
+        self.assertIsNone(recovered['pending'])
+        self.assertEqual(recovered['generations'], state['generations'])
+        api.commit.assert_called_once()
 
     def test_missing_current_pointer_and_withdrawn_current_are_invalid(self):
         _,state,_=self.state()

@@ -14,8 +14,9 @@ generation that passed native DNF verification.
 
 Once commissioned: complete stable-version check every six days; preserve
 the current and two preceding complete four-app generations. An obsolete
-fourth generation can remain for 48 hours during safe expiry. Interrupted
-staging drafts also expire after 48 hours. No OS releases are managed here.
+fourth generation can remain for 48 hours during safe expiry. The next check
+can clear a private draft once GitHub confirms its owning run failed.
+Other interrupted drafts retain the existing 48-hour expiry.
 
 Builds have no signing or publication credentials. A separate transfer job
 moves one application at a time into a private draft and removes the Actions
@@ -31,7 +32,8 @@ match, and retain notices for approved third-party terms.
 
 When Cargo locks two dependencies with the same crate name and version to
 different sources, the RPM uses an isolated offline Cargo cache. The build
-keeps both pinned inputs and records their checksums in its provenance.
+keeps the pinned commits and records their checksums in its provenance.
+Shallow Cargo Git caches keep source RPMs within the build budget.
 
 
 This repository is a reviewed component export of [GREYWARD](https://github.com/MANTIS-devlab/GREYWARD), not a development-machine image.

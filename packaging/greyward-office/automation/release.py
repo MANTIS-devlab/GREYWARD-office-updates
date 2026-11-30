@@ -70,7 +70,23 @@ def delete_owned_tag(api, tag, expected):
         api.request('/git/refs/tags/' + tag, 'DELETE')
 
 
-def clean(api, policy, state, now, apply=False):
+def failed_staging_run(api, state, pending):
+    run_id = state.get('attemptRun', '')
+    if not isinstance(run_id, str) or not re.fullmatch('[1-9][0-9]{0,20}', run_id):
+        return False
+    upcoming = 'office-f44-x86_64-g' + str(state.get('reservedGeneration'))
+    if pending['tag'] != upcoming:
+        return False
+    run = api.request('/actions/runs/' + run_id, missing=True)
+    return bool(run and str(run['id']) == run_id and run.get('status') == 'completed'
+                and run.get('conclusion') in {'failure', 'timed_out', 'cancelled'}
+                and run.get('path') == '.github/workflows/office.yml'
+                and run.get('head_branch') == 'main'
+                and run.get('head_sha') == pending['tagCommit']
+                and (run.get('head_repository') or {}).get('full_name') == REPOSITORY)
+
+
+def clean(api, policy, state, now, apply=False, recover_failed=False):
     validate_policy(policy)
     if apply and not policy['enabled']:
         raise ValueError('Cleanup policy is disabled')
@@ -81,14 +97,18 @@ def clean(api, policy, state, now, apply=False):
                 if (value := api.request('/releases/' + str(release_id), missing=True)) is not None]
     plan = cleanup_plan(policy, state, releases, now)
     pending = state.get('pending')
-    if pending and (now - instant(pending['createdAt'])).total_seconds() >= policy['graceHours'] * 3600:
+    if pending:
         remote = next((r for r in releases if r['id'] == pending['releaseId']), None)
         if remote and remote['tag_name'] != pending['tag']:
             raise ValueError('Pending release identity changed')
         if pending['tag'] == state.get('current'):
             raise ValueError('Pending release is currently offered')
-        plan.append({'releaseId': pending['releaseId'], 'tag': pending['tag'],
-                     'tagCommit': pending.get('tagCommit'), 'releaseExists': remote is not None, 'pending': True})
+        expired = (now - instant(pending['createdAt'])).total_seconds() >= policy['graceHours'] * 3600
+        private_draft = remote is None or (remote.get('draft') is True
+                                           and remote.get('target_commitish') == pending['tagCommit'])
+        if expired or (recover_failed and private_draft and failed_staging_run(api, state, pending)):
+            plan.append({'releaseId': pending['releaseId'], 'tag': pending['tag'],
+                         'tagCommit': pending.get('tagCommit'), 'releaseExists': remote is not None, 'pending': True})
     if apply and plan:
         assert_current_channel(api, state)
         result = copy.deepcopy(state)
@@ -108,7 +128,7 @@ def gate(repo, api, now, force=False, pilot=False):
     if not pilot and policy['enabled']:
         expire_ci_storage(api, now, os.environ['GITHUB_RUN_ID'])
     if not pilot and policy['enabled'] and (not state['current'] or state.get('channelVerified') == state['current']):
-        state, _ = clean(api, policy, state, now, apply=True)
+        state, _ = clean(api, policy, state, now, apply=True, recover_failed=True)
     lock_path = repo / 'packaging/greyward-office/source.json'
     lock_hash = digest(lock_path)
     bootstrap = state['current'] is None or lock_hash != state.get('sourceManifestSha256')

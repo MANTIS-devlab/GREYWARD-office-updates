@@ -74,6 +74,7 @@ def validate_state(state):
     if state.get('pending'):
         pending = state['pending']
         if (not TAG.fullmatch(pending.get('tag', '')) or type(pending.get('releaseId')) is not int
+                or pending['tag'] in seen or pending['releaseId'] in ids
                 or pending['releaseId'] < 1 or not re.fullmatch('[a-f0-9]{40}', pending.get('tagCommit', ''))):
             raise ValueError('Invalid pending draft')
         instant(pending['createdAt'])

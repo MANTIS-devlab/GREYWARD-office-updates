@@ -95,6 +95,35 @@ def has_source_collisions(lock_path):
     return False
 
 
+def copy_locked_git_objects(lock_path, fetched, destination, env):
+    packages = tomllib.loads(lock_path.read_text(encoding='utf-8'))['package']
+    revisions = {p['source'].rpartition('#')[2] for p in packages if p.get('source', '').startswith('git+')}
+    if not revisions:
+        return
+    if any(not re.fullmatch(r'[0-9a-f]{40}', rev) for rev in revisions):
+        raise ValueError('Offline Git inputs must be locked to full commit IDs')
+    destination.mkdir(parents=True)
+    found = set()
+    for bare in sorted(fetched.iterdir()):
+        if not bare.is_dir() or bare.is_symlink():
+            raise ValueError('Unexpected entry in fetched Cargo Git cache')
+        selected = [rev for rev in sorted(revisions) if subprocess.run(
+            ['git', '--git-dir', str(bare), 'cat-file', '-e', rev + '^{commit}'],
+            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0]
+        if not selected:
+            continue
+        compact = destination / bare.name
+        subprocess.run(['git', 'init', '--bare', '--quiet', '--template=', str(compact)], env=env, check=True)
+        # A local shallow fetch preserves each exact commit and its complete
+        # tree while leaving unrelated history out of the signed source RPM.
+        subprocess.run(['git', '--git-dir', str(compact), 'fetch', '--depth=1', '--quiet',
+                        '--no-tags', '--no-recurse-submodules', bare.as_uri(),
+                        *[f'+{rev}:refs/commit/{rev}' for rev in selected]], env=env, check=True)
+        found.update(selected)
+    if found != revisions:
+        raise ValueError('Missing locked Git commits in offline Cargo cache')
+
+
 def fetch_offline_cache(tree, env):
     """Preserve native source namespaces when Cargo cannot make a directory vendor."""
     destination = tree / 'greyward-cargo-home'
@@ -105,12 +134,13 @@ def fetch_offline_cache(tree, env):
         fetched = Path(scratch)
         # Ship the registry archives/index and bare Git objects. Cargo recreates
         # the unpacked sources using the original lock, even with no network.
-        for path in ('registry/cache', 'registry/index', 'git/db'):
+        for path in ('registry/cache', 'registry/index'):
             source = fetched / path
             if source.is_dir():
                 target = destination / path
                 target.parent.mkdir(exist_ok=True)
                 shutil.copytree(source, target, symlinks=True)
+        copy_locked_git_objects(tree / 'Cargo.lock', fetched / 'git/db', destination / 'git/db', env)
     return destination
 
 
