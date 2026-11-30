@@ -264,3 +264,22 @@ def exact_adaptations(patch, files, skipped=None):
             source = source[:offset] + inserted + source[offset + len(removed):]
         output[path] = source
     return output
+
+
+def check_dependencies(policy, records):
+    if policy.get('schema') != 'greyward.office-dependency-policy/v1' or not isinstance(records, list) or not records:
+        raise ValueError('Dependency license inventory unavailable')
+    allowed = set(policy['allowedExpressions'])
+    for record in records:
+        expression = record.get('license')
+        if isinstance(expression, str):
+            if expression in allowed:
+                continue
+            # A new OR of individually reviewed SPDX identifiers adds no terms.
+            # Require review for unknown identifiers, exceptions or new ANDs.
+            if (re.fullmatch(r'[A-Za-z0-9.+-]+(?: OR [A-Za-z0-9.+-]+)+', expression)
+                    and set(expression.split(' OR ')) <= allowed):
+                continue
+        if expression is None and record.get('source') is None and record.get('name') in policy['unlicensedWorkspace']:
+            continue
+        raise ValueError(f"New/unknown dependency license requires review: {record.get('name')} ({expression!r})")

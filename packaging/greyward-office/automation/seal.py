@@ -10,7 +10,7 @@ import shutil
 import sys
 import tarfile
 
-from model import SLUGS, SHA
+from model import SLUGS, SHA, check_dependencies
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from resource_inputs import validate_record
 
@@ -115,25 +115,6 @@ def verify_family(repo, rpms):
         name = subprocess.check_output(['rpm', '-qp', '--qf', '%{NAME}', str(rpm)], text=True).strip()
         records = json.loads(inputs.read_payload(rpm, 'usr/share/licenses/' + name + '/greyward-licenses/dependencies.json'))
         check_dependencies(policy, records)
-
-
-def check_dependencies(policy, records):
-    if policy.get('schema') != 'greyward.office-dependency-policy/v1' or not isinstance(records, list) or not records:
-        raise ValueError('Dependency license inventory unavailable')
-    allowed = set(policy['allowedExpressions'])
-    for record in records:
-        expression = record.get('license')
-        if isinstance(expression, str):
-            if expression in allowed:
-                continue
-            # A new OR of individually reviewed SPDX identifiers adds no terms.
-            # Require review for unknown identifiers, exceptions or new ANDs.
-            if (re.fullmatch(r'[A-Za-z0-9.+-]+(?: OR [A-Za-z0-9.+-]+)+', expression)
-                    and set(expression.split(' OR ')) <= allowed):
-                continue
-        if expression is None and record.get('source') is None and record.get('name') in policy['unlicensedWorkspace']:
-            continue
-        raise ValueError(f"New/unknown dependency license requires review: {record.get('name')} ({expression!r})")
 
 
 def seal(repo, incoming, candidate, output):

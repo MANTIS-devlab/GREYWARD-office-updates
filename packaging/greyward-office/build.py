@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import tarfile
 
+from automation.model import check_dependencies
 from prepare import prepare, digest
 from vendor_inputs import prune_unused
 
@@ -63,6 +64,8 @@ def build(args):
     metadata = subprocess.check_output(['cargo', 'metadata', '--locked', '--offline', '--format-version=1'],
                                         cwd=tree, env=env, text=True)
     packages = json.loads(metadata)['packages']
+    dependency_policy = repo / 'packaging/greyward-office/automation/dependency-policy.json'
+    check_dependencies(json.loads(dependency_policy.read_text()), packages)
     (notices / 'dependencies.json').write_text(json.dumps([
         {k: p.get(k) for k in ('name', 'version', 'source', 'license', 'license_file', 'repository')}
         for p in packages], indent=2) + '\n')

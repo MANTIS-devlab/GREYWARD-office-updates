@@ -285,14 +285,16 @@
   },
   "integrationSources": {
     "packaging/greyward-office/prepare.py": "bda455192df5c15fb3c33289e50e97c4eeaceb597db7a0bce608e770e78f30f3",
-    "packaging/greyward-office/build.py": "6e17ace646d389a4c0892c8e7bcd4df1af9b772fc85b1d4e909e976110e9fac5",
-    "packaging/greyward-office/office.spec.in": "4171848496c1602d3678b50f24e4c8e318a9727e6e721a8420a0de2d5fb9d191",
+    "packaging/greyward-office/build.py": "ea1a360cefae140c405eb1bba756098af946448d019fed1f71f12ad204bd902d",
+    "packaging/greyward-office/office.spec.in": "b0b49709a5b6f6c8633afc73a7829d551b7d80d29462663adf72f9787e8a0e38",
     "packaging/greyward-office/licenses/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
     "packaging/greyward-office/artwork.py": "3a27ac82f6901f66671d51559a4db75f2fb0814488cbfb6d49fb8162e2fded05",
     "packaging/greyward-office/verify-inputs.py": "130836be977dfbf9b7d819aa2692a3ad2322d1c944b385c723bb15ef68595c75",
     "packaging/greyward-office/render-icons.py": "c9d80f131e14393a67a34e9c16b089b7e28a87658c8b27b4a465da30d190a7b7",
     "packaging/greyward-office/resource_inputs.py": "8b7eb9e2073ab97f982ff44fafdc24065169a622b0a7f5e60ac2bbb82f2af73a",
     "packaging/greyward-office/vendor_inputs.py": "a9091cd09308f41a351f23e3a0889bebe89a10342202a2c9d2734611c9894507",
-    "packaging/greyward-office/automation/model.py": "6e0d5fb5f25090b641a99f5ad887e042a04196357e3266112839e518e35004fc"
+    "packaging/greyward-office/automation/model.py": "26d19a98c28b401b536faffe4a139d27c56751fbe5f64dd5a6f6628b79ee282f",
+    "packaging/greyward-office/automation/Containerfile": "56e73851225cf33022b0fce4f6292f340b7b96f4cbee4395f32a32d62334626e",
+    "packaging/greyward-office/automation/dependency-policy.json": "4f17760fec051a7a3fef801f9e99306f836f8843321547001fb6e6d9ad505816"
   }
 }

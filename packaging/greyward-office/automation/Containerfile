@@ -4,6 +4,7 @@ RUN dnf5 -y install gcc gcc-c++ make cmake git python3 rpm-build rpm-sign cpio s
     libxkbcommon-devel libxkbcommon-x11-devel libX11-devel libXcursor-devel libXi-devel libXrandr-devel \
     libxcb-devel mesa-libEGL-devel mesa-libGL-devel mesa-dri-drivers mesa-vulkan-drivers vulkan-loader-devel \
     wayland-devel openssl-devel librsvg2-tools cups-client xdg-utils shared-mime-info \
+    pipewire-devel clang-devel mesa-libgbm-devel libdrm-devel \
     desktop-file-utils xorg-x11-server-Xvfb xwininfo dbus-daemon iproute procps-ng \
     && dnf5 clean all
 RUN useradd --uid 1000 --create-home builder && install -d -o builder -g builder /build \

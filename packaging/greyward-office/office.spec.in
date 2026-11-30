@@ -19,6 +19,9 @@ License:        @license@
 URL:            https://github.com/storytold/@upstream@
 Source0:        @sourceName@.tar.gz
 BuildRequires:  gcc-c++, pkgconfig(alsa), pkgconfig(fontconfig), pkgconfig(xkbcommon)
+%if "%{name}" != "greyward-writer"
+BuildRequires:  clang-devel, pkgconfig(libpipewire-0.3), pkgconfig(libspa-0.2), pkgconfig(gbm), pkgconfig(libdrm)
+%endif
 Requires:       cups-client, xdg-utils
 Requires:       greyward-security-center
 Requires:       libxkbcommon, libxkbcommon-x11, libwayland-client, libX11, libXcursor, libXi, libXrandr
