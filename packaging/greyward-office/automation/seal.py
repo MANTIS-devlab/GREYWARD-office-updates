@@ -50,7 +50,10 @@ def validate_candidate(base, value):
                 or new['url'] != f'https://codeload.github.com/storytold/{old["upstream"]}/tar.gz/{commit}'
                 or new['archive'] != old['upstream'] + '-' + commit + '.tar.gz'
                 or set(new['adaptedInputs']) != set(old['adaptedInputs'])
-                or not all(SHA.fullmatch(s) for s in [new['sha256'], new['cargoLockSha256'], new['noticeSha256'], *new['adaptedInputs'].values()])):
+                or not all(isinstance(s, str) and SHA.fullmatch(s)
+                           for s in [new['sha256'], new['cargoLockSha256'], new['noticeSha256']])
+                or not all(s is None or isinstance(s, str) and SHA.fullmatch(s)
+                           for s in new['adaptedInputs'].values())):
             raise ValueError('Candidate provenance/path drift')
         if new['version'] != old['version'] and new.get('fontsWorkflowSource'):
             if new['fontsWorkflowSource'].get('commit') != commit or not SHA.fullmatch(new['fontsWorkflowSource'].get('sha256', '')):

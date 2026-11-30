@@ -91,15 +91,21 @@ def prepare(repo, cache, output, slug):
         raise ValueError('Cargo.lock drift')
     if digest(tree / 'NOTICE') != app['noticeSha256']:
         raise ValueError('Upstream notice drift')
+    original = {}
     for name, expected in app['adaptedInputs'].items():
-        if digest(tree / name) != expected:
+        path = tree / name
+        if (digest(path) if path.exists() else None) != expected:
             raise ValueError('Adaptation input drift: ' + name)
+        original[name] = path.read_bytes() if expected is not None else None
     patch = repo / 'packaging/greyward-office' / app['patch']
     if digest(patch) != app['patchSha256']:
         raise ValueError('Unreviewed adaptation')
-    adapted = exact_adaptations(patch.read_bytes(), {name: (tree / name).read_bytes() for name in app['adaptedInputs']})
+    skipped = []
+    adapted = exact_adaptations(patch.read_bytes(), original, skipped)
     for name, data in adapted.items():
         (tree / name).write_bytes(data)
+    if skipped:
+        print(json.dumps({'application': slug, 'skippedPresentation': skipped}), flush=True)
     if app.get('mimeSource') and digest(tree / app['mimeSource']) != app['mimeSha256']:
         raise ValueError('MIME definition drift')
     fonts = next(f for f in manifest['fonts'] if f['commit'] == app['fontsCommit'])
@@ -161,6 +167,16 @@ def prepare(repo, cache, output, slug):
     for size in (16, 24, 32, 48, 64, 128, 256, 512):
         subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), '-o',
                         str(assets / f'{size}.png'), str(icon)], check=True)
+    # Upstream dialogs can move independently of their embedded assets.
+    # Replace the marks at their source paths so presentation drift cannot
+    # embed an ArtCraft logo in a modified distribution build.
+    brand = tree / 'docs/brand'
+    for kind, asset in (('logo', 'greyward-wordmark.svg'), ('mark', 'greyward-symbol.svg')):
+        for path in sorted(brand.glob('artcraft-' + kind + '*')):
+            if path.suffix == '.svg':
+                shutil.copyfile(assets / asset, path)
+            elif path.suffix == '.png':
+                subprocess.run(['rsvg-convert', '-o', str(path), str(assets / asset)], check=True)
     embedded = tree / 'assets/app-icon/hicolor/256x256/apps' / ('ai.storyteller.' + app['upstream'] + '.png')
     shutil.copyfile(assets / '256.png', embedded)
     about_icon = tree / 'assets/app-icon/hicolor/128x128/apps' / ('ai.storyteller.' + app['upstream'] + '.png')

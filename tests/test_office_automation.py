@@ -38,6 +38,21 @@ class CadenceTests(unittest.TestCase):
         self.assertTrue(decision['due'])
         self.assertEqual(decision['cycle'], 1)
 
+    def test_repaired_recipe_gets_one_immediate_attempt(self):
+        import release
+        from unittest.mock import Mock
+        now = self.start + dt.timedelta(hours=1)
+        self.state['lastAttempt'] = model.timestamp(now)
+        api = Mock()
+        with patch.object(release, 'load_policy', return_value=self.policy), \
+                patch.object(release, 'load_state', return_value=self.state), \
+                patch.object(release, 'clean', return_value=(self.state, [])), \
+                patch.object(release, 'expire_ci_storage'), patch.object(release, 'check_certificate'), \
+                patch.dict(release.os.environ, {'GITHUB_RUN_ID': '123'}):
+            self.assertTrue(release.gate(ROOT, api, now)['due'])
+            self.assertEqual(release.gate(ROOT, api, now)['reason'], 'retry-backoff')
+        api.commit.assert_called_once()
+
     def test_outage_catches_up_once_without_replaying_old_cycles(self):
         self.state['completedCycle'] = 0
         decision = model.decision(self.policy, self.state, self.start + dt.timedelta(days=31))
@@ -117,6 +132,24 @@ class CompatibilityTests(unittest.TestCase):
     def test_changed_or_ambiguous_edit_blocks(self):
         for value in (self.ORIGINAL.replace(b'ArtCraft', b'NewTitle'), self.ORIGINAL * 2):
             with self.assertRaises(ValueError): model.exact_adaptations(self.PATCH, {'src/main.rs': value})
+
+    def test_presentation_drift_does_not_skip_other_required_edits(self):
+        display = self.PATCH.replace(b'@@\n', b'@@ [greyward-presentation]\n')
+        required = self.PATCH.replace(b'src/main.rs', b'src/launch.rs')
+        skipped = []
+        result = model.exact_adaptations(display + required, {'src/main.rs': None, 'src/launch.rs': self.ORIGINAL}, skipped)
+        self.assertEqual(result, {'src/launch.rs': self.ORIGINAL.replace(b'ArtCraft', b'GREYWARD')})
+        self.assertEqual(skipped, [{'path': 'src/main.rs', 'line': 1, 'reason': 'Missing adaptation file'}])
+        with self.assertRaisesRegex(ValueError, 'Missing adaptation file.*launch.rs'):
+            model.exact_adaptations(display + required, {'src/main.rs': None, 'src/launch.rs': None})
+
+    def test_ambiguous_presentation_keeps_upstream_without_guessing(self):
+        patch = self.PATCH.replace(b'@@\n', b'@@ [greyward-presentation]\n')
+        upstream = self.ORIGINAL * 2
+        skipped = []
+        result = model.exact_adaptations(patch, {'src/main.rs': upstream}, skipped)
+        self.assertEqual(result['src/main.rs'], upstream)
+        self.assertEqual(len(skipped), 1)
 
     def test_adjacent_upstream_edits_are_preserved(self):
         source = b'fn main() -> i32 {\n    title("ArtCraft");\n    0\n}\n'
@@ -203,6 +236,30 @@ sha256 = "{license_hash}"
             (new / 'UNICODE-LICENSE.txt').write_bytes(b'different bytes')
             with self.assertRaisesRegex(ValueError, 'requires review'):
                 review_license_inventory(old, new, {'Unicode-3.0'})
+
+    def test_license_move_relinks_bundled_assets_using_the_same_bytes(self):
+        from candidate import review_license_inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            old, new = (Path(temporary) / name for name in ('old', 'new'))
+            for tree, filename in ((old, 'OLD-LICENSE'), (new, 'NEW-LICENSE')):
+                tree.mkdir()
+                (tree / filename).write_bytes(b'Reviewed MIT text')
+                sha = hashlib.sha256((tree / filename).read_bytes()).hexdigest()
+                (tree / 'LICENSES.toml').write_text(f"""
+[[document]]
+source = "{filename}"
+destination = "{filename}"
+licences = ["MIT"]
+sha256 = "{sha}"
+[[bundled]]
+path = "assets/data"
+licence = "MIT"
+documents = ["{filename}"]
+""")
+            review_license_inventory(old, new, {'MIT'})
+            (new / 'NEW-LICENSE').write_bytes(b'Different text')
+            with self.assertRaisesRegex(ValueError, 'requires review'):
+                review_license_inventory(old, new, {'MIT'})
 
     def test_pristine_mime_is_compared_before_patch_not_against_installed_hash(self):
         from candidate import adapt

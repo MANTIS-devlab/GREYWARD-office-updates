@@ -187,10 +187,11 @@ def adaptation_edit(source, lines):
     raise ValueError('Missing exact adaptation')
 
 
-def exact_adaptations(patch, files):
-    """Replay reviewed line edits, tolerating drift outside a unique edit span."""
+def exact_adaptations(patch, files, skipped=None):
+    """Replay exact edits. Only explicitly marked presentation edits can be skipped."""
     lines = patch.decode('utf-8').splitlines(keepends=True)
     edits = {}
+    seen_hunks = set()
     current = None
     i = 0
     while i < len(lines):
@@ -206,7 +207,7 @@ def exact_adaptations(patch, files):
         elif line.startswith('@@ '):
             if current is None:
                 raise ValueError('Patch hunk without file')
-            match = re.fullmatch(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@[^\n]*\n', line)
+            match = re.fullmatch(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@([^\n]*)\n', line)
             if not match:
                 raise ValueError('Malformed hunk')
             hunk = []
@@ -218,26 +219,48 @@ def exact_adaptations(patch, files):
                 hunk.append(item.encode())
                 i += 1
             if (sum(row[:1] != b'+' for row in hunk) != int(match[2] or 1)
-                    or sum(row[:1] != b'-' for row in hunk) != int(match[4] or 1)):
+                    or sum(row[:1] != b'-' for row in hunk) != int(match[4] or 1)
+                    or not any(row[:1] in (b'+', b'-') for row in hunk)
+                    or not any(row[:1] != b'+' for row in hunk)):
                 raise ValueError('Patch hunk length mismatch')
+            seen_hunks.add(current)
+            optional = match[5].strip() == '[greyward-presentation]'
             try:
+                if files[current] is None:
+                    raise ValueError('Missing adaptation file')
                 offset, removed, inserted = adaptation_edit(files[current], hunk)
             except ValueError as error:
-                raise ValueError(f'{error}: {current} (reviewed line {match[1]})') from error
-            if edits[current]:
-                previous_offset, previous_removed, _ = edits[current][-1]
-                if offset <= previous_offset or offset < previous_offset + len(previous_removed):
-                    raise ValueError('Overlapping or reordered adaptations: ' + current)
-            edits[current].append((offset, removed, inserted))
+                if not optional:
+                    raise ValueError(f'{error}: {current} (reviewed line {match[1]})') from error
+                if skipped is not None:
+                    skipped.append({'path': current, 'line': int(match[1]), 'reason': str(error)})
+                continue
+            edits[current].append((offset, removed, inserted, optional, int(match[1])))
             continue
         elif not line.startswith(('index ', '--- a/', '+++ b/')):
             raise ValueError('Unsupported patch header')
         i += 1
-    if edits.keys() != files.keys() or not all(edits.values()):
+    if edits.keys() != files.keys() or seen_hunks != files.keys():
         raise ValueError('Adaptation inventory does not match reviewed patch paths')
     output = {}
     for path, source in files.items():
-        for offset, removed, inserted in reversed(edits[path]):
+        if source is None:
+            continue
+        required = [edit for edit in edits[path] if not edit[3]]
+        for left, right in zip(required, required[1:]):
+            if right[0] < left[0] + max(1, len(left[1])):
+                raise ValueError('Overlapping or reordered adaptations: ' + path)
+        accepted = required
+        for edit in (item for item in edits[path] if item[3]):
+            start = edit[0]
+            end = start + max(1, len(edit[1]))
+            if any(start < offset + max(1, len(removed)) and offset < end
+                   for offset, removed, *_ in accepted):
+                if skipped is not None:
+                    skipped.append({'path': path, 'line': edit[4], 'reason': 'Conflicting presentation edit'})
+                continue
+            accepted.append(edit)
+        for offset, removed, inserted, *_ in sorted(accepted, key=lambda edit: edit[0], reverse=True):
             source = source[:offset] + inserted + source[offset + len(removed):]
         output[path] = source
     return output

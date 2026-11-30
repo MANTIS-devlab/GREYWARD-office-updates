@@ -1,7 +1,7 @@
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -42,7 +42,7 @@
+@@ -42,7 +42,7 @@ [greyward-presentation]
          let mark = if dirty { " •" } else { "" };
          let titled = |name: Option<String>| {
              name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
@@ -13,7 +13,7 @@ diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -1465,7 +1465,7 @@
+@@ -1465,7 +1465,7 @@ [greyward-presentation]
          ui.label(egui::RichText::new(tl!("Recover unsaved documents?")).font(theme::semibold(18.0)));
      });
      ui.add_space(6.0);
@@ -22,7 +22,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
      ui.add_space(8.0);
      let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
      egui::Grid::new("recoverable").num_columns(2).spacing([18.0, 6.0]).show(ui, |ui| {
-@@ -1565,7 +1565,7 @@
+@@ -1565,7 +1565,7 @@ [greyward-presentation]
              ui.horizontal(|ui| {
                  widgets::artcraft_mark(ui, 40.0);
                  ui.vertical(|ui| {
@@ -34,7 +34,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
 --- a/crates/ui-egui/src/home.rs
 +++ b/crates/ui-egui/src/home.rs
-@@ -76,7 +76,7 @@
+@@ -76,7 +76,7 @@ [greyward-presentation]
      let t = Tokens::get(ui.ctx());
      egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
          egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 36, top: 28, bottom: 28 }).show(ui, |ui| {
@@ -43,7 +43,7 @@ diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
              ui.label(
                  egui::RichText::new(tl!("An open-source PDF workbench — local, private, and scriptable."))
                      .color(t.text_muted)
-@@ -202,7 +202,7 @@
+@@ -202,7 +202,7 @@ [greyward-presentation]
                  });
                  ui.add_space(8.0);
                  if app.recent.is_empty() {
@@ -52,7 +52,7 @@ diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
                  }
              }
              let mut open = None;
-@@ -269,7 +269,7 @@
+@@ -269,7 +269,7 @@ [greyward-presentation]
              ui.add_space(20.0);
              widgets::section_title(ui, tl!("Privacy"));
              ui.label(
@@ -64,7 +64,7 @@ diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -21,7 +21,7 @@
+@@ -21,7 +21,7 @@ [greyward-presentation]
  pub(super) mod tab_context;
  
  /// The app's name in the menus the layouts write (About, Hide, Quit).
@@ -73,38 +73,10 @@ diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
  
  /// The top bar's width after the menus: the mode tabs, the search box and the buttons.
  const ROW_AFTER_MENUS: f32 = 720.0;
-diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
---- a/crates/ui-egui/src/widgets.rs
-+++ b/crates/ui-egui/src/widgets.rs
-@@ -606,19 +606,19 @@
- pub fn artcraft_logo(ui: &mut egui::Ui, height: f32) -> Response {
-     let dark = ui.visuals().dark_mode;
-     let (uri, bytes): (&str, &'static [u8]) = if dark {
--        ("bytes://artcraft-logo-white.svg", include_bytes!("../../../docs/brand/artcraft-logo-white.svg"))
-+        ("bytes://artcraft-logo-white.svg", include_bytes!("../../../greyward-branding/greyward-wordmark.svg"))
-     } else {
--        ("bytes://artcraft-logo.svg", include_bytes!("../../../docs/brand/artcraft-logo.svg"))
-+        ("bytes://artcraft-logo.svg", include_bytes!("../../../greyward-branding/greyward-wordmark.svg"))
-     };
--    ui.add(egui::Image::from_bytes(uri, bytes).max_height(height).alt_text("ArtCraft"))
-+    ui.add(egui::Image::from_bytes(uri, bytes).max_height(height).alt_text("GREYWARD"))
- }
- 
- /// The ArtCraft mark (brand blue, works on light and dark), `size` points square.
- pub fn artcraft_mark(ui: &mut egui::Ui, size: f32) -> Response {
-     ui.add(
--        egui::Image::from_bytes("bytes://artcraft-mark.svg", include_bytes!("../../../docs/brand/artcraft-mark.svg"))
-+        egui::Image::from_bytes("bytes://artcraft-mark.svg", include_bytes!("../../../greyward-branding/greyward-symbol.svg"))
-             .fit_to_exact_size(vec2(size, size))
--            .alt_text("ArtCraft"),
-+            .alt_text("GREYWARD"),
-     )
- }
- 
 diff --git a/crates/ui-egui/src/app/links.rs b/crates/ui-egui/src/app/links.rs
 --- a/crates/ui-egui/src/app/links.rs
 +++ b/crates/ui-egui/src/app/links.rs
-@@ -105,9 +105,9 @@
+@@ -105,9 +105,9 @@ [greyward-presentation]
              Err(e) => {
                  use pdfcraft_engine::links::BlockedLink;
                  let template = if matches!(e, BlockedLink::MailFile | BlockedLink::MailEncodedWord) {
@@ -119,7 +91,7 @@ diff --git a/crates/ui-egui/src/app/links.rs b/crates/ui-egui/src/app/links.rs
 diff --git a/crates/ui-egui/src/canvas/area.rs b/crates/ui-egui/src/canvas/area.rs
 --- a/crates/ui-egui/src/canvas/area.rs
 +++ b/crates/ui-egui/src/canvas/area.rs
-@@ -111,7 +111,7 @@
+@@ -111,7 +111,7 @@ [greyward-presentation]
          }
          B::Alert(m) => app.notify(m),
          B::Submit(url) => app.notify_fmt(
@@ -131,7 +103,7 @@ diff --git a/crates/ui-egui/src/canvas/area.rs b/crates/ui-egui/src/canvas/area.
 diff --git a/crates/ui-egui/src/canvas/bars.rs b/crates/ui-egui/src/canvas/bars.rs
 --- a/crates/ui-egui/src/canvas/bars.rs
 +++ b/crates/ui-egui/src/canvas/bars.rs
-@@ -160,7 +160,7 @@
+@@ -160,7 +160,7 @@ [greyward-presentation]
      } else if info.xfa == Some(pdfcraft_render::Xfa::Dynamic) {
          Some((
              "triangle-alert",
@@ -143,7 +115,7 @@ diff --git a/crates/ui-egui/src/canvas/bars.rs b/crates/ui-egui/src/canvas/bars.
 diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas/image_pick.rs
 --- a/crates/ui-egui/src/canvas/image_pick.rs
 +++ b/crates/ui-egui/src/canvas/image_pick.rs
-@@ -82,7 +82,7 @@
+@@ -82,7 +82,7 @@ [greyward-presentation]
  pub(crate) fn safe_name(s: &str) -> String {
      let cleaned: String = s.chars().map(|c| if c.is_control() || r#"/\:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
      let cleaned = cleaned.trim().trim_matches('.').to_string();
@@ -152,7 +124,7 @@ diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas
  }
  
  /// The per-user folder that holds the file of the last Copy Image in Original Format: `Clipboard`
-@@ -99,9 +99,9 @@
+@@ -99,9 +99,9 @@ [greyward-presentation]
      }
      let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from).filter(|p| p.is_absolute());
      if cfg!(target_os = "macos") {
@@ -164,7 +136,7 @@ diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas
      } else {
          env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache"))).map(|d| d.join("pdfcraft/clipboard"))
      }
-@@ -244,7 +244,7 @@
+@@ -244,7 +244,7 @@ [greyward-presentation]
      #[test]
      fn file_names_are_safe() {
          assert_eq!(safe_name("a/b:c"), "a_b_c");
@@ -173,7 +145,7 @@ diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas
          assert_eq!(safe_name("Relazione 2026"), "Relazione 2026");
      }
  
-@@ -269,7 +269,7 @@
+@@ -269,7 +269,7 @@ [greyward-presentation]
          std::fs::write(dir.join("Old p1 img1.png"), b"old").unwrap();
          let path = write_clipboard_file(&dir, "New p2 img1.jpg", b"new").unwrap();
          assert_eq!(std::fs::read(&path).unwrap(), b"new");
@@ -185,7 +157,7 @@ diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas
 diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dialogs/preferences.rs
 --- a/crates/ui-egui/src/dialogs/preferences.rs
 +++ b/crates/ui-egui/src/dialogs/preferences.rs
-@@ -654,7 +654,7 @@
+@@ -654,7 +654,7 @@ [greyward-presentation]
      ui.add_space(6.0);
  
      #[cfg(not(target_arch = "wasm32"))]
@@ -197,7 +169,7 @@ diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dial
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
-@@ -229,11 +229,11 @@
+@@ -229,11 +229,11 @@ [greyward-presentation]
          return;
      }
      let listed: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
@@ -211,7 +183,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
      }
  }
  
-@@ -620,7 +620,7 @@
+@@ -620,7 +620,7 @@ [greyward-presentation]
              (1..=6).map(|f| (f, fixture(f))).find(|(_, l)| trn(*l, 5, "{n} x", "{n} xs").starts_with('F')).expect("a form count loads");
          if forms != pdfcraft_forms {
              split.push((info.code, pdfcraft_forms, forms));
@@ -220,7 +192,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
              continue;
          }
          for n in plural_counts() {
-@@ -628,7 +628,7 @@
+@@ -628,7 +628,7 @@ [greyward-presentation]
          }
      }
      let codes: Vec<&str> = split.iter().map(|(c, ..)| *c).collect();
@@ -229,7 +201,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
      if !needs_catalogs() {
          return;
      }
-@@ -637,7 +637,7 @@
+@@ -637,7 +637,7 @@ [greyward-presentation]
          for (_, source, forms) in lang.catalog_texts().flat_map(rows).filter(|(c, ..)| c == "@plural") {
              let distinct: std::collections::BTreeSet<&str> = forms.split('|').collect();
              if distinct.len() > 1 {
@@ -238,7 +210,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
              }
          }
      }
-@@ -1284,7 +1284,7 @@
+@@ -1284,7 +1284,7 @@ [greyward-presentation]
      needs_catalogs!();
      let ar = arabic();
      assert_eq!(tr(ar, "Save as…"), "حفظ باسم…");
@@ -247,7 +219,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
      assert_eq!(tr(ar, "Name:"), "الاسم:");
      assert_eq!(tr(ar, "Issued by: "), "صادرة عن: ");
      // Placeholders survive in their logical positions.
-@@ -1414,7 +1414,7 @@
+@@ -1414,7 +1414,7 @@ [greyward-presentation]
                  continue;
              }
              let Some(command) = pdfcraft_engine::commands::command(&id) else {
@@ -259,7 +231,7 @@ diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
 diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist/recovery.rs
 --- a/crates/ui-egui/src/persist/recovery.rs
 +++ b/crates/ui-egui/src/persist/recovery.rs
-@@ -173,9 +173,9 @@
+@@ -173,9 +173,9 @@ [greyward-presentation]
          }
          let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
          if cfg!(target_os = "macos") {
@@ -274,7 +246,7 @@ diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist
 diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/src/platform/macos_association.rs
 --- a/crates/ui-egui/src/platform/macos_association.rs
 +++ b/crates/ui-egui/src/platform/macos_association.rs
-@@ -7,7 +7,7 @@
+@@ -7,7 +7,7 @@ [greyward-presentation]
  
  const OPEN_WITH: &str = "com.apple.LaunchServices.OpenWith";
  const QUARANTINE: &str = "com.apple.quarantine";
@@ -283,7 +255,7 @@ diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/s
  const MAX_ATTRIBUTE: usize = 64 * 1024;
  
  /// A bounded snapshot used only to decide whether native association recovery is eligible.
-@@ -337,7 +337,7 @@
+@@ -337,7 +337,7 @@ [greyward-presentation]
      #[test]
      fn untrusted_bundle_aliases_are_skipped_without_resolving_them() {
          let dir = directory();
@@ -292,7 +264,7 @@ diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/s
          std::fs::create_dir(&app).unwrap();
          let alias = dir.join("alias.app");
          std::os::unix::fs::symlink(&app, &alias).unwrap();
-@@ -353,7 +353,7 @@
+@@ -353,7 +353,7 @@ [greyward-presentation]
          let hex = "62706c6973743030d30102030405065776657273696f6e54706174685f101062756e646c656964656e74696669657210005f101a2f4170706c69636174696f6e732f50646643726166742e6170705f101761692e73746f727974656c6c65722e7064666372616674080f171c2f314e0000000000000101000000000000000700000000000000000000000000000068";
          let captured: Vec<u8> =
              hex.as_bytes().as_chunks::<2>().0.iter().map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()).collect();
@@ -301,7 +273,7 @@ diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/s
          let package = plist::from_bytes::<plist::Value>(include_bytes!("../../../../packaging/macos/Info.plist.in")).unwrap();
          assert_eq!(package.as_dictionary().unwrap().get("CFBundleIdentifier").unwrap().as_string(), Some(BUNDLE_ID));
      }
-@@ -361,7 +361,7 @@
+@@ -361,7 +361,7 @@ [greyward-presentation]
      /// Exercise arbitrary and damaged metadata through the strict native parser.
      #[test]
      fn malformed_plists_and_truncated_native_schemas_do_not_panic() {
@@ -310,54 +282,10 @@ diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/s
          for binary in [false, true] {
              let native = binding(app, BUNDLE_ID, 0, binary);
              for end in 0..native.len() {
-diff --git a/crates/ui-egui/src/platform/portable.rs b/crates/ui-egui/src/platform/portable.rs
---- a/crates/ui-egui/src/platform/portable.rs
-+++ b/crates/ui-egui/src/platform/portable.rs
-@@ -11,9 +11,9 @@
- use std::sync::OnceLock;
- 
- /// Files beside the executable that switch on portable mode (either one; contents are ignored).
--pub const MARKERS: [&str; 2] = ["portable.txt", "PdfCraft.portable"];
-+pub const MARKERS: [&str; 2] = ["portable.txt", "PDF.portable"];
- /// The data folder created beside the executable in portable mode.
--pub const DATA_DIR: &str = "PdfCraftData";
-+pub const DATA_DIR: &str = "PDFData";
- 
- /// The outcome of looking for a portable marker.
- #[derive(Clone, Debug, Default, PartialEq, Eq)]
-@@ -132,7 +132,7 @@
-     #[test]
-     fn an_existing_data_folder_is_reused() {
-         let exe = temp("reuse");
--        std::fs::write(exe.join("portable.txt"), b"PdfCraft portable mode").unwrap();
-+        std::fs::write(exe.join("portable.txt"), b"PDF portable mode").unwrap();
-         std::fs::create_dir_all(exe.join(DATA_DIR)).unwrap();
-         std::fs::write(exe.join(DATA_DIR).join("app.ron"), b"()").unwrap();
-         assert_eq!(resolve(Some(&exe)).dir, Some(exe.join(DATA_DIR)));
-diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
---- a/crates/ui-egui/src/platform/updates.rs
-+++ b/crates/ui-egui/src/platform/updates.rs
-@@ -58,13 +58,10 @@
-     /// Help ▸ Check for updates: ask for the latest release and show the outcome.
-     pub fn check_for_updates(&mut self) {
-         #[cfg(not(target_arch = "wasm32"))]
-+        if let Err(error) = std::process::Command::new("/usr/bin/greyward-security-center-route")
-+            .arg("updates").spawn()
-         {
--            self.updates.open = true;
--            self.updates.check_requested = true;
--        }
--        #[cfg(target_arch = "wasm32")]
--        {
--            self.open_url(RELEASES_PAGE);
-+            log::error!("Could not open GREYWARD Update Center: {error}");
-         }
-     }
- 
 diff --git a/crates/ui-egui/src/tools/content_ui.rs b/crates/ui-egui/src/tools/content_ui.rs
 --- a/crates/ui-egui/src/tools/content_ui.rs
 +++ b/crates/ui-egui/src/tools/content_ui.rs
-@@ -51,10 +51,10 @@
+@@ -51,10 +51,10 @@ [greyward-presentation]
  pub(crate) fn undrawn_message(n: &pdfcraft_engine::TextNotice) -> String {
      let template = if n.redrawn_elsewhere {
          tl!(
@@ -373,7 +301,7 @@ diff --git a/crates/ui-egui/src/tools/content_ui.rs b/crates/ui-egui/src/tools/c
 diff --git a/crates/ui-egui/src/workflows/js_ui.rs b/crates/ui-egui/src/workflows/js_ui.rs
 --- a/crates/ui-egui/src/workflows/js_ui.rs
 +++ b/crates/ui-egui/src/workflows/js_ui.rs
-@@ -78,7 +78,7 @@
+@@ -78,7 +78,7 @@ [greyward-presentation]
                  }
                  Request::LaunchUrl(u) => self.request_document_url(&u, crate::LinkOrigin::Script),
                  Request::Submit(u) => self.notify_fmt(
@@ -385,7 +313,7 @@ diff --git a/crates/ui-egui/src/workflows/js_ui.rs b/crates/ui-egui/src/workflow
 diff --git a/crates/ui-egui/src/workflows/ocr_ui.rs b/crates/ui-egui/src/workflows/ocr_ui.rs
 --- a/crates/ui-egui/src/workflows/ocr_ui.rs
 +++ b/crates/ui-egui/src/workflows/ocr_ui.rs
-@@ -392,7 +392,7 @@
+@@ -392,7 +392,7 @@ [greyward-presentation]
          // notice users know; Tesseract's reasons are catalog keys of their own.
          let text = match d.engine {
              pdfcraft_engine::ocr::EngineChoice::Tesseract => crate::i18n::t(&why).to_string(),
@@ -397,7 +325,7 @@ diff --git a/crates/ui-egui/src/workflows/ocr_ui.rs b/crates/ui-egui/src/workflo
 diff --git a/crates/ui-egui/src/workflows/web_print.rs b/crates/ui-egui/src/workflows/web_print.rs
 --- a/crates/ui-egui/src/workflows/web_print.rs
 +++ b/crates/ui-egui/src/workflows/web_print.rs
-@@ -128,7 +128,7 @@
+@@ -128,7 +128,7 @@ [greyward-presentation]
              html_sheets.push_str(&format!("<div class=\"s{k}\"><img alt=\"\" style=\"width:{w};height:{h}\" src=\"{src}\"></div>"));
          }
      }
@@ -409,7 +337,7 @@ diff --git a/crates/ui-egui/src/workflows/web_print.rs b/crates/ui-egui/src/work
 diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/tools/fill_sign/scan.rs
 --- a/crates/ui-egui/src/tools/fill_sign/scan.rs
 +++ b/crates/ui-egui/src/tools/fill_sign/scan.rs
-@@ -210,7 +210,7 @@
+@@ -210,7 +210,7 @@ [greyward-presentation]
  ) -> bool {
      ui.label(
          egui::RichText::new(tl!(
@@ -421,7 +349,7 @@ diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/too
 diff --git a/crates/ui-egui/src/tools/sign_ui/dialog.rs b/crates/ui-egui/src/tools/sign_ui/dialog.rs
 --- a/crates/ui-egui/src/tools/sign_ui/dialog.rs
 +++ b/crates/ui-egui/src/tools/sign_ui/dialog.rs
-@@ -438,9 +438,9 @@
+@@ -438,9 +438,9 @@ [greyward-presentation]
              ui.label("");
              ui.label(
                  egui::RichText::new(if entry.path.starts_with("windows:") {
@@ -433,127 +361,10 @@ diff --git a/crates/ui-egui/src/tools/sign_ui/dialog.rs b/crates/ui-egui/src/too
                  })
                  .small()
                  .color(t.text_muted),
-diff --git a/apps/pdfcraft/src/decorations.rs b/apps/pdfcraft/src/decorations.rs
---- a/apps/pdfcraft/src/decorations.rs
-+++ b/apps/pdfcraft/src/decorations.rs
-@@ -43,7 +43,7 @@
-     let Ok((globals, _queue)) = registry_queue_init::<Registry>(&conn) else { return false };
-     let offered = globals.contents().with_list(|list| list.iter().any(|g| g.interface == "zxdg_decoration_manager_v1"));
-     if !offered {
--        log::info!("the Wayland compositor draws no window frames; PdfCraft draws its own title bar");
-+        log::info!("the Wayland compositor draws no window frames; PDF draws its own title bar");
-     }
-     !offered
- }
-diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
---- a/apps/pdfcraft/src/main.rs
-+++ b/apps/pdfcraft/src/main.rs
-@@ -49,7 +49,7 @@
- mod windows_manifest;
- 
- /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
--const APP_ID: &str = "ai.storyteller.pdfcraft";
-+const APP_ID: &str = "systems.mantis.greyward.PDF";
- 
- /// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
- /// transparent margin; Windows and Linux get the full-bleed tile.
-@@ -92,7 +92,7 @@
- /// it is `PdfCraftData` beside the executable (#157). XDG desktops use the configuration base;
- /// other platforms retain eframe's PdfCraft folder. Logs and recovery stay in the data folder.
- fn settings_dir() -> Option<std::path::PathBuf> {
--    let legacy = eframe::storage_dir("PdfCraft");
-+    let legacy = eframe::storage_dir("PDF");
-     match settings::directory(
-         cfg!(all(unix, not(target_os = "macos"))),
-         pdfcraft_ui_egui::portable::data_dir(),
-@@ -116,11 +116,11 @@
-     if pdfcraft_ui_egui::portable::data_dir().is_some() {
-         return;
-     }
--    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir("PdfCraft"))];
-+    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir("PDF"))];
-     // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
-     if cfg!(windows) {
-         let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
--        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.map(|d| d.join("PdfCraft"))));
-+        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.map(|d| d.join("PDF"))));
-     }
-     for (old, new) in moves {
-         let (Some(old), Some(new)) = (old, new) else { continue };
-@@ -240,10 +240,10 @@
-     // no file behind) and after the PrintCraft migration (which a fresh folder would block).
-     // Records logged until now are written to it first.
-     if let (Some(logger), Some(dir)) =
--        (logger, pdfcraft_ui_egui::portable::data_dir().map(std::path::Path::to_path_buf).or_else(|| eframe::storage_dir("PdfCraft")))
-+        (logger, pdfcraft_ui_egui::portable::data_dir().map(std::path::Path::to_path_buf).or_else(|| eframe::storage_dir("PDF")))
-     {
-         match logger.attach_dir(&dir.join("logs")) {
--            Ok(path) => log::info!("PdfCraft {}, log file {}", pdfcraft_engine::build_info::version(), path.display()),
-+            Ok(path) => log::info!("PDF {}, log file {}", pdfcraft_engine::build_info::version(), path.display()),
-             // Standard error only by now (`attach_dir` gave up on the file); unlike `eprintln!`, never panics.
-             Err(e) => log::warn!("no log file: {e}"),
-         }
-@@ -270,7 +270,7 @@
-     let started = Rc::new(Cell::new(false));
-     let first = if choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
-     let result = eframe::run_native(
--        "PdfCraft",
-+        "PDF",
-         native_options(launch.integrated, launch.window_controls.is_some(), first),
-         app_creator(
-             launch.clone(),
-@@ -288,7 +288,7 @@
-             // usually still works there, so that's better than quitting.
-             log::error!("the GPU renderer (wgpu) didn't start: {e}. Starting with OpenGL instead; set PDFCRAFT_RENDERER=gl to skip wgpu.");
-             eframe::run_native(
--                "PdfCraft",
-+                "PDF",
-                 native_options(launch.integrated, launch.window_controls.is_some(), eframe::Renderer::Glow),
-                 app_creator(
-                     launch,
-@@ -331,7 +331,7 @@
- /// The window and renderer settings for one run.
- fn native_options(integrated: bool, app_frame: bool, renderer: eframe::Renderer) -> eframe::NativeOptions {
-     let mut viewport = egui::ViewportBuilder::default()
--        .with_title("PdfCraft")
-+        .with_title("PDF")
-         .with_inner_size([1440.0, 920.0])
-         .with_min_inner_size([820.0, 520.0])
-         .with_drag_and_drop(true)
-@@ -415,7 +415,7 @@
-         {
-             app.motion.source = Some(motion::source());
-         }
--        app.set_startup_update_check(true);
-+        app.set_startup_update_check(false);
-         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
-         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
-         #[cfg(target_os = "macos")]
-@@ -486,7 +486,7 @@
- /// `unsafe` calls.
- fn notify_software_renderer(app: &mut PdfCraftApp, device_type: eframe::wgpu::DeviceType) {
-     if device_type == eframe::wgpu::DeviceType::Cpu {
--        app.notify_tr("PdfCraft is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
-+        app.notify_tr("PDF is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
-     }
- }
- 
-diff --git a/apps/pdfcraft/src/settings.rs b/apps/pdfcraft/src/settings.rs
---- a/apps/pdfcraft/src/settings.rs
-+++ b/apps/pdfcraft/src/settings.rs
-@@ -172,7 +172,7 @@
-     #[test]
-     fn portable_and_non_xdg_platforms_keep_their_locations() {
-         let f = Fixture::new();
--        let portable = f.0.join("PdfCraftData");
-+        let portable = f.0.join("PDFData");
-         for xdg in [true, false] {
-             assert_eq!(directory(xdg, Some(&portable), Some(f.0.clone()), Some(f.0.clone()), None).unwrap(), Some(portable.clone()));
-         }
 diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_instance.rs
 --- a/apps/pdfcraft/src/single_instance.rs
 +++ b/apps/pdfcraft/src/single_instance.rs
-@@ -159,7 +159,7 @@
+@@ -159,7 +159,7 @@ [greyward-presentation]
      // own name so it never hands files to an installed copy (which keeps its settings elsewhere).
      // Never the portable folder itself: it may sit where other accounts can write (`C:\Tools`).
      let name = if pdfcraft_ui_egui::portable::data_dir().is_some() { format!("portable-{name}") } else { name };
@@ -562,7 +373,7 @@ diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_ins
  }
  
  /// The socket in `$XDG_RUNTIME_DIR/pdfcraft`; none when `$XDG_RUNTIME_DIR` is unset. Never `/tmp`
-@@ -252,7 +252,7 @@
+@@ -252,7 +252,7 @@ [greyward-presentation]
                  return match hand_off(&stream, files) {
                      Ok(()) => Claim::HandedOff,
                      Err(e) => {
@@ -571,7 +382,7 @@ diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_ins
                          Claim::Alone
                      }
                  };
-@@ -303,7 +303,7 @@
+@@ -303,7 +303,7 @@ [greyward-presentation]
      writer.write_all(request(files).as_bytes())?;
      let mut reply = String::new();
      std::io::BufReader::new(stream.take(16)).read_line(&mut reply)?;
@@ -580,3 +391,39 @@ diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_ins
  }
  
  /// Accept launches on a background thread for as long as the process runs.
+diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
+--- a/apps/pdfcraft/src/main.rs
++++ b/apps/pdfcraft/src/main.rs
+@@ -58,3 +58,3 @@
+ /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
+-const APP_ID: &str = "ai.storyteller.pdfcraft";
++const APP_ID: &str = "systems.mantis.greyward.PDF";
+ const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
+@@ -82,3 +82,3 @@
+ fn app_title() -> &'static str {
+-    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
++    if is_nightly() { "PdfCraft Nightly" } else { "PDF" }
+ }
+@@ -662,3 +662,3 @@
+         }
+-        app.set_startup_update_check(!is_nightly());
++        app.set_startup_update_check(false);
+         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
+@@ -983,3 +983,3 @@ [greyward-presentation]
+         assert_eq!(app_id(), APP_ID);
+-        assert_eq!(app_title(), "PdfCraft");
++        assert_eq!(app_title(), "PDF");
+         assert_eq!(app_icon_png(), APP_ICON_PNG);
+diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
+--- a/crates/ui-egui/src/platform/updates.rs
++++ b/crates/ui-egui/src/platform/updates.rs
+@@ -27,6 +27,5 @@
+     pub fn check_for_updates(&mut self) {
+-        #[cfg(not(target_arch = "wasm32"))]
+-        self.updater.check_now();
+-        #[cfg(target_arch = "wasm32")]
+-        self.open_url(RELEASES_PAGE);
++        if let Err(error) = std::process::Command::new("/usr/bin/greyward-security-center-route").arg("updates").spawn() {
++            log::error!("Could not open GREYWARD Update Center: {error}");
++        }
+     }

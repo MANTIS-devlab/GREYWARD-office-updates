@@ -109,12 +109,17 @@ def gate(repo, api, now, force=False, pilot=False):
         expire_ci_storage(api, now, os.environ['GITHUB_RUN_ID'])
     if not pilot and policy['enabled'] and (not state['current'] or state.get('channelVerified') == state['current']):
         state, _ = clean(api, policy, state, now, apply=True)
+    lock_path = repo / 'packaging/greyward-office/source.json'
+    lock_hash = digest(lock_path)
+    bootstrap = state['current'] is None or lock_hash != state.get('sourceManifestSha256')
+    # A repaired recipe should get one immediate attempt. Claims and metadata
+    # commits change the Git tip without changing this locked input.
+    retry_new_recipe = bootstrap and lock_hash != state.get('attemptSourceManifestSha256')
     effective = dict(policy, enabled=True) if pilot else policy
-    result = decision(effective, state, now, force)
-    initial = state['current'] is None
+    result = decision(effective, state, now, force or retry_new_recipe)
     result['verify'] = result['reason'] == 'channel-unverified' and not pilot
-    lock = json.loads((repo / 'packaging/greyward-office/source.json').read_text())
-    result['bootstrap'] = initial or digest(repo / 'packaging/greyward-office/source.json') != state.get('sourceManifestSha256')
+    lock = json.loads(lock_path.read_text())
+    result['bootstrap'] = bootstrap
     # Reserve after the reviewed baseline even on bootstrap: upstream discovery
     # may find a newer app and require a bumped family before the first release.
     result['generation'] = max(lock['rpmRelease'] + 1, state['nextGeneration'])
@@ -122,6 +127,7 @@ def gate(repo, api, now, force=False, pilot=False):
         state['lastAttempt'] = timestamp(now)
         state['nextGeneration'] = result['generation'] + 1
         state['attemptRun'] = os.environ['GITHUB_RUN_ID']
+        state['attemptSourceManifestSha256'] = lock_hash
         state['attemptCycle'] = result['cycle']
         state['reservedGeneration'] = result['generation']
         api.commit({STATE: encode(state)}, 'Claim six-day Office verification cycle')

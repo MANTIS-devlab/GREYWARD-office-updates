@@ -7,9 +7,10 @@ These customized applications are based on the work of the ArtCraft team:
 GREYWARD branding does not make these official ArtCraft builds. Original
 licenses, attribution and corresponding sources accompany each generation.
 
-The automation policy starts disabled. Manual pilot runs build and test only.
-The channel is not available until signed publication and native DNF readback
-have passed. See the workflow results and signed channel state for its actual status.
+The hourly workflow checks whether the six-day cycle is due. Failed attempts
+retry after 24 hours, and a repaired source lock can retry on the next run.
+Manual pilots build and test only. The signed channel remains on the last
+generation that passed native DNF verification.
 
 Once commissioned: complete stable-version check every six days; preserve
 the current and two preceding complete four-app generations. An obsolete
@@ -21,11 +22,12 @@ moves one application at a time into a private draft and removes the Actions
 artifact; signing is a different job. Native DNF verification and a pinned
 public key gate the channel. Failed compatibility checks keep the prior version.
 
-The same adaptation code checks candidates and builds RPMs. Changes in the
-surrounding lines are accepted when the reviewed edit still matches exactly and
-uniquely in the same file. Insertions require their original context. Update
-comparison also keeps and verifies new notices for already approved third-party
-license terms. Changes to reviewed terms or ambiguous adaptations require review.
+The same adaptation code checks candidates and builds RPMs. Desktop identity,
+update routing and packaging inputs have required checks. A marked presentation
+edit that no longer matches is recorded and leaves the upstream text or styling
+in place. GREYWARD icons and marks are installed from the packaging assets.
+License checks accept a moved notice when its bytes and asset references still
+match, and retain notices for approved third-party terms.
 
 
 This repository is a reviewed component export of [GREYWARD](https://github.com/MANTIS-devlab/GREYWARD), not a development-machine image.

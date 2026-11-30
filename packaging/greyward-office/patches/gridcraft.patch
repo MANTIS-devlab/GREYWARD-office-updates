@@ -1,7 +1,7 @@
 diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
 --- a/crates/ui-egui/src/backstage.rs
 +++ b/crates/ui-egui/src/backstage.rs
-@@ -752,25 +752,25 @@
+@@ -752,25 +752,25 @@ [greyward-presentation]
          // The picker may suggest a workbook extension; the export writes the chosen format.
          let path = std::path::Path::new(&path).with_extension(fmt).to_string_lossy().into_owned();
          return match app.run(id, json!({"path": path})) {
@@ -30,7 +30,7 @@ diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
          };
      }
      app.store_view_state();
-@@ -785,22 +785,22 @@
+@@ -785,22 +785,22 @@ [greyward-presentation]
                  }
                  _ => false,
              }
@@ -55,7 +55,7 @@ diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
          for (label, value) in
              [("Version", env!("CARGO_PKG_VERSION").to_string()), ("Platform", platform()), ("Licence", env!("CARGO_PKG_LICENSE").to_string())]
          {
-@@ -809,17 +809,17 @@
+@@ -809,17 +809,17 @@ [greyward-presentation]
              ui.end_row();
          }
      });
@@ -78,7 +78,7 @@ diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
 diff --git a/crates/ui-egui/src/craft_fonts_policy.rs b/crates/ui-egui/src/craft_fonts_policy.rs
 --- a/crates/ui-egui/src/craft_fonts_policy.rs
 +++ b/crates/ui-egui/src/craft_fonts_policy.rs
-@@ -122,11 +122,11 @@
+@@ -122,11 +122,11 @@ [greyward-presentation]
                      expected.join(","),
                      row.scripts.join(",")
                  ));
@@ -94,7 +94,7 @@ diff --git a/crates/ui-egui/src/craft_fonts_policy.rs b/crates/ui-egui/src/craft
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -995,11 +995,11 @@
+@@ -995,11 +995,11 @@ [greyward-presentation]
              }
              "manageRules" => Dialog::custom("manageRules", "Conditional Formatting Rules Manager", json!({})),
              "commandSearch" => Dialog::custom("commandSearch", "Search Commands", json!({})),
@@ -107,7 +107,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
                      _ => "About".into(),
                  };
                  d
-@@ -1095,11 +1095,11 @@
+@@ -1095,11 +1095,11 @@ [greyward-presentation]
                  dialog
              }
              "pickList" => Dialog::custom("pickList", "Pick From List", json!({})),
@@ -123,7 +123,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 diff --git a/crates/ui-egui/src/formula_bar.rs b/crates/ui-egui/src/formula_bar.rs
 --- a/crates/ui-egui/src/formula_bar.rs
 +++ b/crates/ui-egui/src/formula_bar.rs
-@@ -387,11 +387,11 @@
+@@ -387,11 +387,11 @@ [greyward-presentation]
                      app.run("edit.goTo", json!({"reference": target}))
                  } else {
                      app.run("formulas.defineName", json!({"name": target}))
@@ -139,7 +139,7 @@ diff --git a/crates/ui-egui/src/formula_bar.rs b/crates/ui-egui/src/formula_bar.
 diff --git a/crates/ui-egui/src/macro_ui.rs b/crates/ui-egui/src/macro_ui.rs
 --- a/crates/ui-egui/src/macro_ui.rs
 +++ b/crates/ui-egui/src/macro_ui.rs
-@@ -505,11 +505,11 @@
+@@ -505,11 +505,11 @@ [greyward-presentation]
      let desc = list.iter().find(|e| e.kind == kind && e.name.eq_ignore_ascii_case(name.trim())).map(|e| e.description.clone()).unwrap_or_default();
      ui.label(egui::RichText::new(if desc.is_empty() { " ".to_string() } else { desc }).color(t.text_dim));
      if vba {
@@ -152,35 +152,10 @@ diff --git a/crates/ui-egui/src/macro_ui.rs b/crates/ui-egui/src/macro_ui.rs
      d.values.insert("name".into(), json!(name));
      d.values.insert("kind".into(), json!(kind.key()));
  }
-diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
---- a/crates/ui-egui/src/updates_ui.rs
-+++ b/crates/ui-egui/src/updates_ui.rs
-@@ -25,14 +25,18 @@
-     }
- }
- 
- /// Ask for a check; the next frame's `tick` starts it. A manual one reports every outcome.
- pub(crate) fn start(app: &mut SheetApp, manual: bool) {
-+    let _ = app;
-     if manual {
--        app.updates_rt.manual = true;
--    } else {
--        app.updates_rt.startup = true;
-+        #[cfg(not(target_arch = "wasm32"))]
-+        if let Err(error) = std::process::Command::new("/usr/bin/greyward-security-center-route")
-+            .arg("updates").spawn()
-+        {
-+            log::error!("Could not open GREYWARD Update Center: {error}");
-+        }
-     }
- }
- 
- pub(crate) fn tick(app: &mut SheetApp, ctx: &egui::Context) {
-     let rt = &mut app.updates_rt;
 diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
 --- a/crates/ui-egui/src/app/commands.rs
 +++ b/crates/ui-egui/src/app/commands.rs
-@@ -139,11 +139,11 @@
+@@ -139,11 +139,11 @@ [greyward-presentation]
          // Shown in the window the user ends up in, also after a command that switched windows.
          self.follow_active_window();
          if e.contains("is not available right now") {
@@ -193,7 +168,7 @@ diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/command
  
      /// UI-only commands (dialogs, view toggles that aren't saved in the file).
      fn run_ui_command(&mut self, id: &str, p: &Json) -> Option<Result<Json, String>> {
-@@ -303,11 +303,11 @@
+@@ -303,11 +303,11 @@ [greyward-presentation]
          self.follow_active_window();
          self.prune_selected_object();
          for req in self.session.take_ui_requests() {
@@ -209,7 +184,7 @@ diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/command
 diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.rs
 --- a/crates/ui-egui/src/app/editing.rs
 +++ b/crates/ui-egui/src/app/editing.rs
-@@ -23,11 +23,11 @@
+@@ -23,11 +23,11 @@ [greyward-presentation]
          let at = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
          // A locked cell on a protected sheet can't be entered (Excel's warning, and the engine
          // refuses `cell.set` anyway): refuse before a draft exists, rather than leaving one that
@@ -222,7 +197,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          // A picture has no editable scalar text. Selecting it, F2, or clicking
          // the formula bar must not turn its fallback value into a text edit.
          // Typing still starts an intentional replacement.
-@@ -146,17 +146,17 @@
+@@ -146,17 +146,17 @@ [greyward-presentation]
          }
          // A draft on a cell sheet protection now locks (the sheet was protected while it was
          // open) can't be entered: drop it with the warning instead of keeping it, which would
@@ -242,7 +217,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  return false;
              }
              None => text,
-@@ -164,11 +164,11 @@
+@@ -164,11 +164,11 @@ [greyward-presentation]
          // Data validation.
          if let Some(d) = self.session.active()
              && let Some((dv, msg)) = gridcraft_engine::cmd::data::check_validation(&d.wb, ed.sheet, ed.cell, &text)
@@ -255,7 +230,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  self.session.mode = gridcraft_engine::Mode::Edit;
                  return false;
              }
-@@ -176,11 +176,11 @@
+@@ -176,11 +176,11 @@ [greyward-presentation]
          }
          // Point mode can leave another sheet active; the edit belongs to the sheet it started on.
          if self.session.active().is_some_and(|d| d.wb.active_sheet() != ed.sheet)
@@ -268,7 +243,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
              return false;
          }
          // Committing nothing into an empty cell changes nothing: no undo step (#1855, Backspace has
-@@ -205,11 +205,11 @@
+@@ -205,11 +205,11 @@ [greyward-presentation]
                  }
                  self.after_engine();
                  true
@@ -281,7 +256,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  false
              }
          }
-@@ -238,11 +238,11 @@
+@@ -238,11 +238,11 @@ [greyward-presentation]
              Some(_) => None,
          };
          if let Some(why) = why {
@@ -294,7 +269,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          if let (true, Some(sheet), Some(ed)) = (moved, found, self.editor.as_mut()) {
              ed.sheet = sheet;
              ed.sheet_order = order;
-@@ -261,11 +261,11 @@
+@@ -261,11 +261,11 @@ [greyward-presentation]
              Some(sheet) => {
                  ed.sheet = sheet;
                  true
@@ -307,7 +282,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          }
      }
  
-@@ -298,11 +298,11 @@
+@@ -298,11 +298,11 @@ [greyward-presentation]
          let Some(sh) = d.wb.active() else { return };
          let at = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
          // A locked cell on a protected sheet is refused before a draft exists, as `begin_edit`
@@ -320,7 +295,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          let py = sh.cell(at).and_then(|c| c.py.as_deref());
          // A Python cell's code hidden on a protected sheet stays out of view, and Python mode
          // doesn't start on it with no code, which a commit would write over the hidden code.
-@@ -376,11 +376,11 @@
+@@ -376,11 +376,11 @@ [greyward-presentation]
              return true;
          }
          // A draft on a cell sheet protection now locks can never be entered: it is dropped with
@@ -333,7 +308,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          // No code at all: a Python cell is cleared through cell.set, as an empty entry clears any
          // other cell (code of spaces is still code). On another cell there is nothing to write.
          let r = match (ed.text.is_empty(), python_cell) {
-@@ -392,11 +392,11 @@
+@@ -392,11 +392,11 @@ [greyward-presentation]
              Ok(_) => {
                  self.after_engine();
                  true
@@ -349,7 +324,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -4,11 +4,11 @@
+@@ -4,11 +4,11 @@ [greyward-presentation]
      pub fn open_path(&mut self, path: &str) {
          match self.run("file.open", json!({"path": path})) {
              Ok(r) => self.after_open(Some(path), &r),
@@ -362,7 +337,7 @@ diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
      }
  
      /// What follows a successful `file.open`: the workbook shows (not the Backstage), the Recent
-@@ -46,11 +46,11 @@
+@@ -46,11 +46,11 @@ [greyward-presentation]
              // The reader says "dropped" when the VBA project was missing or unreadable; never promise to keep it then.
              let dropped = vba.iter().any(|m| m.contains("dropped"));
              let text = if dropped {
@@ -375,7 +350,7 @@ diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
          } else {
              let text = if msgs.len() == 1 {
                  msgs[0].to_string()
-@@ -93,11 +93,11 @@
+@@ -93,11 +93,11 @@ [greyward-presentation]
                  }
                  Err(e) if e.contains(gridcraft_engine::io::PASSWORD_REQUIRED) => {
                      self.backstage = None;
@@ -391,7 +366,7 @@ diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
 --- a/crates/ui-egui/src/app/prefs.rs
 +++ b/crates/ui-egui/src/app/prefs.rs
-@@ -59,9 +59,9 @@
+@@ -59,9 +59,9 @@ [greyward-presentation]
      pub fn check_for_updates(&mut self) {
          #[cfg(not(target_arch = "wasm32"))]
          updates_ui::start(self, true);
@@ -405,7 +380,7 @@ diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
 diff --git a/crates/ui-egui/src/backstage/options.rs b/crates/ui-egui/src/backstage/options.rs
 --- a/crates/ui-egui/src/backstage/options.rs
 +++ b/crates/ui-egui/src/backstage/options.rs
-@@ -162,11 +162,11 @@
+@@ -162,11 +162,11 @@ [greyward-presentation]
  
  /// Refuses a typed setting with a message, leaving the workbook as it was. The Enter that
  /// committed the field is consumed so it doesn't also dismiss the message box in this frame.
@@ -421,7 +396,7 @@ diff --git a/crates/ui-egui/src/backstage/options.rs b/crates/ui-egui/src/backst
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
 --- a/crates/ui-egui/src/dialogs/about.rs
 +++ b/crates/ui-egui/src/dialogs/about.rs
-@@ -13,14 +13,14 @@
+@@ -13,14 +13,14 @@ [greyward-presentation]
      ui.separator();
      match d.tab.as_str() {
          "Contributors" => crate::credits::contributors_ui(ui),
@@ -441,7 +416,7 @@ diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/ab
 diff --git a/crates/ui-egui/src/dialogs/show.rs b/crates/ui-egui/src/dialogs/show.rs
 --- a/crates/ui-egui/src/dialogs/show.rs
 +++ b/crates/ui-egui/src/dialogs/show.rs
-@@ -202,11 +202,11 @@
+@@ -202,11 +202,11 @@ [greyward-presentation]
                  "analysisToolPak" => analysis_toolpak(app, ui, &mut d, &mut confirm, &mut open),
                  "solver" => solver(app, ui, &mut d, &mut confirm, &mut open),
                  "solverResults" => solver_results(app, ui, &mut d, &mut open),
@@ -457,7 +432,7 @@ diff --git a/crates/ui-egui/src/dialogs/show.rs b/crates/ui-egui/src/dialogs/sho
 diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/interact.rs
 --- a/crates/ui-egui/src/grid/interact.rs
 +++ b/crates/ui-egui/src/grid/interact.rs
-@@ -530,11 +530,11 @@
+@@ -530,11 +530,11 @@ [greyward-presentation]
                  gridcraft_engine::EngineError::Disabled("pivot.showDetails".into(), gridcraft_engine::pivot::NOT_A_VALUE_CELL.into()).to_string();
              match app.run("pivot.showDetails", json!({"cell": c.a1()})) {
                  Ok(_) => return true,
@@ -470,7 +445,7 @@ diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/inter
              }
          }
          // Following a hyperlink requires a single click in Excel; double-click edits.
-@@ -728,11 +728,11 @@
+@@ -728,11 +728,11 @@ [greyward-presentation]
                  if t != src {
                      // Ctrl (Cmd on macOS) swaps copying and extending, as in Excel.
                      let mode = if mods.command { "alternate" } else { "series" };
@@ -483,7 +458,7 @@ diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/inter
              }
              Drag::Freeze { cols, to: Some(to) } => {
                  let (rows_now, cols_now) = (geo.fr, geo.fc);
-@@ -744,16 +744,16 @@
+@@ -744,16 +744,16 @@ [greyward-presentation]
              }
              Drag::Move { to: Some(to), .. } => {
                  let src = sel.current();
@@ -502,7 +477,7 @@ diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/inter
              _ => {}
          }
          app.grid.drag_select = false;
-@@ -769,11 +769,11 @@
+@@ -769,11 +769,11 @@ [greyward-presentation]
      {
          let dest = app.session.active().map(|d| d.selection.current().a1());
          if let Some(dest) = dest
@@ -518,7 +493,7 @@ diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/inter
 diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
 --- a/crates/ui-egui/src/grid/menus.rs
 +++ b/crates/ui-egui/src/grid/menus.rs
-@@ -337,18 +337,18 @@
+@@ -337,18 +337,18 @@ [greyward-presentation]
          }
      });
      if let Some(mode) = chosen {
@@ -539,7 +514,7 @@ diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
      }
  }
  
-@@ -372,11 +372,11 @@
+@@ -372,11 +372,11 @@ [greyward-presentation]
                      if mode == "ui:series" {
                          let _ = app.session.run("selection.set", json!({"range": target.union(&src).a1(), "active": src.start.a1()}));
                          let direction = if target.width() != src.width() { "rows" } else { "columns" };
@@ -555,7 +530,7 @@ diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
 diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
 --- a/crates/ui-egui/src/i18n/cs.rs
 +++ b/crates/ui-egui/src/i18n/cs.rs
-@@ -268,11 +268,11 @@
+@@ -268,11 +268,11 @@ [greyward-presentation]
          "Export" => "Exportovat",
          "Close" => "Zavřít",
          "Options" => "Možnosti",
@@ -568,7 +543,7 @@ diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
          "Licence" => "Licence",
          "Blank workbook" => "Prázdný sešit",
          "Recent" => "Naposledy použité",
-@@ -368,11 +368,11 @@
+@@ -368,11 +368,11 @@ [greyward-presentation]
          "Dark" => "Tmavý",
          "Interface language" => "Jazyk rozhraní",
          "Command\nPalette" => "Paleta\npříkazů",
@@ -581,7 +556,7 @@ diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
          "Change\nChart Type" => "Změnit\ntyp grafu",
          "Switch\nRow/Column" => "Prohodit\nřádky/sloupce",
          "Data Labels: None" => "Popisky dat: žádné",
-@@ -488,11 +488,11 @@
+@@ -488,11 +488,11 @@ [greyward-presentation]
          "Format Chart pane" => "Podokno formátu grafu",
          "Format as Table" => "Formátovat jako tabulku",
          "Hide Sheet" => "Skrýt list",
@@ -597,7 +572,7 @@ diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
 diff --git a/crates/ui-egui/src/i18n/de.rs b/crates/ui-egui/src/i18n/de.rs
 --- a/crates/ui-egui/src/i18n/de.rs
 +++ b/crates/ui-egui/src/i18n/de.rs
-@@ -280,11 +280,11 @@
+@@ -280,11 +280,11 @@ [greyward-presentation]
          "Export" => "Exportieren",
          "Close" => "Schließen",
          "Options" => "Optionen",
@@ -610,7 +585,7 @@ diff --git a/crates/ui-egui/src/i18n/de.rs b/crates/ui-egui/src/i18n/de.rs
          "Licence" => "Lizenz",
          "Version, contributors and the AI models that helped" => "Version, Mitwirkende und die KI-Modelle, die geholfen haben",
          "Blank workbook" => "Leere Arbeitsmappe",
-@@ -381,11 +381,11 @@
+@@ -381,11 +381,11 @@ [greyward-presentation]
          "Dark Mode" => "Dunkler Modus",
          "Interface language" => "Anzeigesprache",
          "Command\nPalette" => "Befehls-\npalette",
@@ -626,7 +601,7 @@ diff --git a/crates/ui-egui/src/i18n/de.rs b/crates/ui-egui/src/i18n/de.rs
 diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
 --- a/crates/ui-egui/src/i18n/el.rs
 +++ b/crates/ui-egui/src/i18n/el.rs
-@@ -329,11 +329,11 @@
+@@ -329,11 +329,11 @@ [greyward-presentation]
          "Dark Mode" => "Σκοτεινή λειτουργία",
          "Interface language" => "Γλώσσα περιβάλλοντος",
          "Command\nPalette" => "Παλέτα\nεντολών",
@@ -639,7 +614,7 @@ diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
          "Change\nChart Type" => "Αλλαγή τύπου\nγραφήματος",
          "Switch\nRow/Column" => "Εναλλαγή\nγραμμής/στήλης",
          "Data Labels: None" => "Ετικέτες δεδομένων: καμία",
-@@ -475,11 +475,11 @@
+@@ -475,11 +475,11 @@ [greyward-presentation]
          "Format Chart pane" => "Παράθυρο μορφοποίησης γραφήματος",
          "Format as Table" => "Μορφοποίηση ως πίνακας",
          "Hide Sheet" => "Απόκρυψη φύλλου",
@@ -652,7 +627,7 @@ diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
          "Insert Function (⇧F3)" => "Εισαγωγή συνάρτησης (⇧F3)",
          "Insert Link" => "Εισαγωγή σύνδεσης",
          "Insert Sheet" => "Εισαγωγή φύλλου",
-@@ -586,11 +586,11 @@
+@@ -586,11 +586,11 @@ [greyward-presentation]
          "Insert Calculated Field" => "Εισαγωγή υπολογιζόμενου πεδίου",
          "Go To Special" => "Ειδική μετάβαση",
          "Conditional Formatting Rules Manager" => "Διαχείριση κανόνων μορφοποίησης υπό όρους",
@@ -668,7 +643,7 @@ diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
 diff --git a/crates/ui-egui/src/i18n/es.rs b/crates/ui-egui/src/i18n/es.rs
 --- a/crates/ui-egui/src/i18n/es.rs
 +++ b/crates/ui-egui/src/i18n/es.rs
-@@ -269,11 +269,11 @@
+@@ -269,11 +269,11 @@ [greyward-presentation]
          "Export" => "Exportar",
          "Close" => "Cerrar",
          "Options" => "Opciones",
@@ -681,7 +656,7 @@ diff --git a/crates/ui-egui/src/i18n/es.rs b/crates/ui-egui/src/i18n/es.rs
          "Licence" => "Licencia",
          "Version, contributors and the AI models that helped" => "Versión, colaboradores y los modelos de IA que ayudaron",
          "Blank workbook" => "Libro en blanco",
-@@ -368,11 +368,11 @@
+@@ -368,11 +368,11 @@ [greyward-presentation]
          "Dark Mode" => "Modo oscuro",
          "Interface language" => "Idioma de la interfaz",
          "Command\nPalette" => "Paleta de\ncomandos",
@@ -697,7 +672,7 @@ diff --git a/crates/ui-egui/src/i18n/es.rs b/crates/ui-egui/src/i18n/es.rs
 diff --git a/crates/ui-egui/src/i18n/fr.rs b/crates/ui-egui/src/i18n/fr.rs
 --- a/crates/ui-egui/src/i18n/fr.rs
 +++ b/crates/ui-egui/src/i18n/fr.rs
-@@ -248,11 +248,11 @@
+@@ -248,11 +248,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Faites glisser pour figer les colonnes",
          "Drag to freeze rows" => "Faites glisser pour figer les lignes",
          "Command\nPalette" => "Palette de\ncommandes",
@@ -710,7 +685,7 @@ diff --git a/crates/ui-egui/src/i18n/fr.rs b/crates/ui-egui/src/i18n/fr.rs
          "Change\nChart Type" => "Modifier le type\nde graphique",
          "Switch\nRow/Column" => "Permuter\nligne/colonne",
          "Select\nData" => "Sélectionner les\ndonnées",
-@@ -356,11 +356,11 @@
+@@ -356,11 +356,11 @@ [greyward-presentation]
          "Export" => "Exporter",
          "Close" => "Fermer",
          "Options" => "Options",
@@ -726,7 +701,7 @@ diff --git a/crates/ui-egui/src/i18n/fr.rs b/crates/ui-egui/src/i18n/fr.rs
 diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
 --- a/crates/ui-egui/src/i18n/it.rs
 +++ b/crates/ui-egui/src/i18n/it.rs
-@@ -230,11 +230,11 @@
+@@ -230,11 +230,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Trascina per bloccare le colonne",
          "Drag to freeze rows" => "Trascina per bloccare le righe",
          "Command\nPalette" => "Riquadro\ncomandi",
@@ -739,7 +714,7 @@ diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
          "Change\nChart Type" => "Cambia tipo\ndi grafico",
          "Switch\nRow/Column" => "Inverti\nriga/colonna",
          "Select\nData" => "Seleziona\ndati",
-@@ -464,11 +464,11 @@
+@@ -464,11 +464,11 @@ [greyward-presentation]
          "Go To Special" => "Vai a speciale",
          "Name Manager" => "Gestione nomi",
          "Conditional Formatting Rules Manager" => "Gestione regole di formattazione condizionale",
@@ -752,7 +727,7 @@ diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
          "Action Journal" => "Registro azioni",
          "Macros" => "Macro",
          "Workbook Statistics" => "Statistiche cartella di lavoro",
-@@ -891,11 +891,11 @@
+@@ -891,11 +891,11 @@ [greyward-presentation]
          "Format as Table" => "Formatta come tabella",
          "Hide" => "Nascondi",
          "Hide Sheet" => "Nascondi foglio",
@@ -768,7 +743,7 @@ diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
 diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
 --- a/crates/ui-egui/src/i18n/ja.rs
 +++ b/crates/ui-egui/src/i18n/ja.rs
-@@ -243,11 +243,11 @@
+@@ -243,11 +243,11 @@ [greyward-presentation]
      ("Drag to freeze columns", "ドラッグして列を固定"),
      ("Drag to freeze rows", "ドラッグして行を固定"),
      ("Command\nPalette", "コマンド パレット"),
@@ -781,7 +756,7 @@ diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
      ("Change\nChart Type", "グラフの種類の変更"),
      ("Switch\nRow/Column", "行/列の切り替え"),
      ("Select\nData", "データの選択"),
-@@ -485,11 +485,11 @@
+@@ -485,11 +485,11 @@ [greyward-presentation]
      ("Go To Special", "セルを選択"),
      ("Name Manager", "名前の管理"),
      ("Conditional Formatting Rules Manager", "条件付き書式ルールの管理"),
@@ -794,7 +769,7 @@ diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
      ("Action Journal", "操作ジャーナル"),
      ("Macros", "マクロ"),
      ("Workbook Statistics", "ブックの統計情報"),
-@@ -911,11 +911,11 @@
+@@ -911,11 +911,11 @@ [greyward-presentation]
      ("Format as Table", "テーブルとして書式設定"),
      ("Hide", "非表示"),
      ("Hide Sheet", "シートの非表示"),
@@ -810,7 +785,7 @@ diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
 diff --git a/crates/ui-egui/src/i18n/ko.rs b/crates/ui-egui/src/i18n/ko.rs
 --- a/crates/ui-egui/src/i18n/ko.rs
 +++ b/crates/ui-egui/src/i18n/ko.rs
-@@ -235,11 +235,11 @@
+@@ -235,11 +235,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "끌어서 열 고정",
          "Drag to freeze rows" => "끌어서 행 고정",
          "Command\nPalette" => "명령\n팔레트",
@@ -823,7 +798,7 @@ diff --git a/crates/ui-egui/src/i18n/ko.rs b/crates/ui-egui/src/i18n/ko.rs
          "Change\nChart Type" => "차트 종류\n변경",
          "Switch\nRow/Column" => "행/열\n전환",
          "Select\nData" => "데이터\n선택",
-@@ -358,11 +358,11 @@
+@@ -358,11 +358,11 @@ [greyward-presentation]
          "Export" => "내보내기",
          "Close" => "닫기",
          "Options" => "옵션",
@@ -839,7 +814,7 @@ diff --git a/crates/ui-egui/src/i18n/ko.rs b/crates/ui-egui/src/i18n/ko.rs
 diff --git a/crates/ui-egui/src/i18n/nl.rs b/crates/ui-egui/src/i18n/nl.rs
 --- a/crates/ui-egui/src/i18n/nl.rs
 +++ b/crates/ui-egui/src/i18n/nl.rs
-@@ -239,11 +239,11 @@
+@@ -239,11 +239,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Sleep om kolommen te blokkeren",
          "Drag to freeze rows" => "Sleep om rijen te blokkeren",
          "Command\nPalette" => "Opdracht-\npalet",
@@ -852,7 +827,7 @@ diff --git a/crates/ui-egui/src/i18n/nl.rs b/crates/ui-egui/src/i18n/nl.rs
          "Change\nChart Type" => "Ander\ngrafiektype",
          "Switch\nRow/Column" => "Rij/kolom\nomwisselen",
          "Select\nData" => "Gegevens\nselecteren",
-@@ -459,11 +459,11 @@
+@@ -459,11 +459,11 @@ [greyward-presentation]
          "Format Chart pane" => "Venster Grafiek opmaken",
          "Format as Table" => "Opmaken als tabel",
          "Hide Sheet" => "Blad verbergen",
@@ -868,7 +843,7 @@ diff --git a/crates/ui-egui/src/i18n/nl.rs b/crates/ui-egui/src/i18n/nl.rs
 diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
 --- a/crates/ui-egui/src/i18n/pl.rs
 +++ b/crates/ui-egui/src/i18n/pl.rs
-@@ -226,11 +226,11 @@
+@@ -226,11 +226,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Przeciągnij, aby zablokować kolumny",
          "Drag to freeze rows" => "Przeciągnij, aby zablokować wiersze",
          "Command\nPalette" => "Paleta\npoleceń",
@@ -881,7 +856,7 @@ diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
          "Change\nChart Type" => "Zmień\ntyp wykresu",
          "Switch\nRow/Column" => "Przełącz\nwiersz/kolumnę",
          "Select\nData" => "Zaznacz\ndane",
-@@ -457,11 +457,11 @@
+@@ -457,11 +457,11 @@ [greyward-presentation]
          "Go To Special" => "Przechodzenie do (specjalnie)",
          "Name Manager" => "Menedżer nazw",
          "Conditional Formatting Rules Manager" => "Menedżer reguł formatowania warunkowego",
@@ -894,7 +869,7 @@ diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
          "Action Journal" => "Dziennik akcji",
          "Macros" => "Makra",
          "Workbook Statistics" => "Statystyki skoroszytu",
-@@ -884,11 +884,11 @@
+@@ -884,11 +884,11 @@ [greyward-presentation]
          "Format as Table" => "Formatuj jako tabelę",
          "Hide" => "Ukryj",
          "Hide Sheet" => "Ukryj arkusz",
@@ -910,7 +885,7 @@ diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
 diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
 --- a/crates/ui-egui/src/i18n/pt.rs
 +++ b/crates/ui-egui/src/i18n/pt.rs
-@@ -231,11 +231,11 @@
+@@ -231,11 +231,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Arraste para congelar colunas",
          "Drag to freeze rows" => "Arraste para congelar linhas",
          "Command\nPalette" => "Paleta de\nComandos",
@@ -923,7 +898,7 @@ diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
          "Change\nChart Type" => "Alterar\nTipo de Gráfico",
          "Switch\nRow/Column" => "Alternar\nLinha/Coluna",
          "Select\nData" => "Selecionar\nDados",
-@@ -489,11 +489,11 @@
+@@ -489,11 +489,11 @@ [greyward-presentation]
          "Go To Special" => "Ir para Especial",
          "Name Manager" => "Gerenciador de Nomes",
          "Conditional Formatting Rules Manager" => "Gerenciador de Regras de Formatação Condicional",
@@ -936,7 +911,7 @@ diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
          "Action Journal" => "Registro de Ações",
          "Macros" => "Macros",
          "Workbook Statistics" => "Estatísticas da Pasta de Trabalho",
-@@ -916,11 +916,11 @@
+@@ -916,11 +916,11 @@ [greyward-presentation]
          "Format as Table" => "Formatar como Tabela",
          "Hide" => "Ocultar",
          "Hide Sheet" => "Ocultar Planilha",
@@ -952,7 +927,7 @@ diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -233,11 +233,11 @@
+@@ -233,11 +233,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Trageți pentru a îngheța coloane",
          "Drag to freeze rows" => "Trageți pentru a îngheța rânduri",
          "Command\nPalette" => "Paleta de\ncomenzi",
@@ -965,7 +940,7 @@ diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
          "Change\nChart Type" => "Schimbare\ntip diagramă",
          "Switch\nRow/Column" => "Comutare\nrând/coloană",
          "Select\nData" => "Selectare\ndate",
-@@ -463,11 +463,11 @@
+@@ -463,11 +463,11 @@ [greyward-presentation]
          "Go To Special" => "Salt la special",
          "Name Manager" => "Manager de nume",
          "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
@@ -978,7 +953,7 @@ diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
          "Action Journal" => "Jurnal de acțiuni",
          "Macros" => "Macrocomenzi",
          "Workbook Statistics" => "Statistici registru",
-@@ -890,11 +890,11 @@
+@@ -890,11 +890,11 @@ [greyward-presentation]
          "Format as Table" => "Formatare ca tabel",
          "Hide" => "Ascundere",
          "Hide Sheet" => "Ascundere foaie",
@@ -994,7 +969,7 @@ diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
 diff --git a/crates/ui-egui/src/i18n/ru.rs b/crates/ui-egui/src/i18n/ru.rs
 --- a/crates/ui-egui/src/i18n/ru.rs
 +++ b/crates/ui-egui/src/i18n/ru.rs
-@@ -235,11 +235,11 @@
+@@ -235,11 +235,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Перетащите, чтобы закрепить столбцы",
          "Drag to freeze rows" => "Перетащите, чтобы закрепить строки",
          "Command\nPalette" => "Палитра\nкоманд",
@@ -1007,7 +982,7 @@ diff --git a/crates/ui-egui/src/i18n/ru.rs b/crates/ui-egui/src/i18n/ru.rs
          "Change\nChart Type" => "Изменить тип\nдиаграммы",
          "Switch\nRow/Column" => "Поменять\nстроки/столбцы",
          "Select\nData" => "Выбрать\nданные",
-@@ -358,11 +358,11 @@
+@@ -358,11 +358,11 @@ [greyward-presentation]
          "Export" => "Экспорт",
          "Close" => "Закрыть",
          "Options" => "Параметры",
@@ -1023,7 +998,7 @@ diff --git a/crates/ui-egui/src/i18n/ru.rs b/crates/ui-egui/src/i18n/ru.rs
 diff --git a/crates/ui-egui/src/i18n/sr.rs b/crates/ui-egui/src/i18n/sr.rs
 --- a/crates/ui-egui/src/i18n/sr.rs
 +++ b/crates/ui-egui/src/i18n/sr.rs
-@@ -238,11 +238,11 @@
+@@ -238,11 +238,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Prevuci da zamrzneš kolone",
          "Drag to freeze rows" => "Prevuci da zamrzneš redove",
          "Command\nPalette" => "Paleta\nkomandi",
@@ -1036,7 +1011,7 @@ diff --git a/crates/ui-egui/src/i18n/sr.rs b/crates/ui-egui/src/i18n/sr.rs
          "Change\nChart Type" => "Promeni\ntip grafikona",
          "Switch\nRow/Column" => "Zameni\nred/kolonu",
          "Select\nData" => "Izaberi\npodatke",
-@@ -349,11 +349,11 @@
+@@ -349,11 +349,11 @@ [greyward-presentation]
          "Export" => "Izvezi",
          "Close" => "Zatvori",
          "Options" => "Opcije",
@@ -1052,7 +1027,7 @@ diff --git a/crates/ui-egui/src/i18n/sr.rs b/crates/ui-egui/src/i18n/sr.rs
 diff --git a/crates/ui-egui/src/i18n/tr.rs b/crates/ui-egui/src/i18n/tr.rs
 --- a/crates/ui-egui/src/i18n/tr.rs
 +++ b/crates/ui-egui/src/i18n/tr.rs
-@@ -343,11 +343,11 @@
+@@ -343,11 +343,11 @@ [greyward-presentation]
          "Dark Mode" => "Koyu Mod",
          "Interface language" => "Arayüz dili",
          "Command\nPalette" => "Komut\nPaleti",
@@ -1068,7 +1043,7 @@ diff --git a/crates/ui-egui/src/i18n/tr.rs b/crates/ui-egui/src/i18n/tr.rs
 diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
 --- a/crates/ui-egui/src/i18n/uk.rs
 +++ b/crates/ui-egui/src/i18n/uk.rs
-@@ -228,11 +228,11 @@
+@@ -228,11 +228,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Перетягніть, щоб закріпити стовпці",
          "Drag to freeze rows" => "Перетягніть, щоб закріпити рядки",
          "Command\nPalette" => "Палітра\nкоманд",
@@ -1081,7 +1056,7 @@ diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
          "Change\nChart Type" => "Змінити тип\nдіаграми",
          "Switch\nRow/Column" => "Поміняти\nрядки/стовпці",
          "Select\nData" => "Вибрати\nдані",
-@@ -461,11 +461,11 @@
+@@ -461,11 +461,11 @@ [greyward-presentation]
          "Go To Special" => "Go To Special",
          "Name Manager" => "Name Manager",
          "Conditional Formatting Rules Manager" => "Conditional Formatting Rules Manager",
@@ -1094,7 +1069,7 @@ diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
          "Action Journal" => "Action Journal",
          "Macros" => "Macros",
          "Workbook Statistics" => "Workbook Statistics",
-@@ -887,11 +887,11 @@
+@@ -887,11 +887,11 @@ [greyward-presentation]
          "Format as Table" => "Format as Table",
          "Hide" => "Hide",
          "Hide Sheet" => "Hide Sheet",
@@ -1110,7 +1085,7 @@ diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
 diff --git a/crates/ui-egui/src/i18n/vi.rs b/crates/ui-egui/src/i18n/vi.rs
 --- a/crates/ui-egui/src/i18n/vi.rs
 +++ b/crates/ui-egui/src/i18n/vi.rs
-@@ -242,11 +242,11 @@
+@@ -242,11 +242,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "Kéo để cố định cột",
          "Drag to freeze rows" => "Kéo để cố định hàng",
          "Command\nPalette" => "Bảng\nlệnh",
@@ -1126,7 +1101,7 @@ diff --git a/crates/ui-egui/src/i18n/vi.rs b/crates/ui-egui/src/i18n/vi.rs
 diff --git a/crates/ui-egui/src/i18n/zh.rs b/crates/ui-egui/src/i18n/zh.rs
 --- a/crates/ui-egui/src/i18n/zh.rs
 +++ b/crates/ui-egui/src/i18n/zh.rs
-@@ -235,11 +235,11 @@
+@@ -235,11 +235,11 @@ [greyward-presentation]
          "Drag to freeze columns" => "拖动以冻结列",
          "Drag to freeze rows" => "拖动以冻结行",
          "Command\nPalette" => "命令\n面板",
@@ -1139,7 +1114,7 @@ diff --git a/crates/ui-egui/src/i18n/zh.rs b/crates/ui-egui/src/i18n/zh.rs
          "Change\nChart Type" => "更改\n图表类型",
          "Switch\nRow/Column" => "切换\n行/列",
          "Select\nData" => "选择\n数据",
-@@ -356,11 +356,11 @@
+@@ -356,11 +356,11 @@ [greyward-presentation]
          "Export" => "导出",
          "Close" => "关闭",
          "Options" => "选项",
@@ -1155,7 +1130,7 @@ diff --git a/crates/ui-egui/src/i18n/zh.rs b/crates/ui-egui/src/i18n/zh.rs
 diff --git a/crates/ui-egui/src/ribbon/automate.rs b/crates/ui-egui/src/ribbon/automate.rs
 --- a/crates/ui-egui/src/ribbon/automate.rs
 +++ b/crates/ui-egui/src/ribbon/automate.rs
-@@ -73,21 +73,21 @@
+@@ -73,21 +73,21 @@ [greyward-presentation]
      let __k = big_button(ui, Icon::Script, "Command\nPalette", "Search and run any command", false);
      control_keytip(app, ui, &__k, "commandSearch");
      if __k.clicked() {
@@ -1179,120 +1154,10 @@ diff --git a/crates/ui-egui/src/ribbon/automate.rs b/crates/ui-egui/src/ribbon/a
          app.run_or_alert("app.checkForUpdates", json!({}));
      }
      let __k = big_button(ui, Icon::Script, "About\nGridCraft", "Version, contributors and the AI models that helped", false);
-diff --git a/apps/gridcraft/src/main.rs b/apps/gridcraft/src/main.rs
---- a/apps/gridcraft/src/main.rs
-+++ b/apps/gridcraft/src/main.rs
-@@ -77,13 +77,13 @@
-     }
- }
- 
- fn config_dir() -> Option<std::path::PathBuf> {
-     if cfg!(target_os = "macos") {
--        std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support/GridCraft"))
-+        std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support/Sheets"))
-     } else if cfg!(windows) {
--        std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("GridCraft"))
-+        std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("Sheets"))
-     } else {
-         std::env::var_os("XDG_CONFIG_HOME")
-             .map(std::path::PathBuf::from)
-             .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))
-             .map(|c| c.join("gridcraft"))
-@@ -106,11 +106,12 @@
-         return;
-     }
-     // First run (or a ui.json without a usable language): follow the desktop's language.
-     app.ui.language = gridcraft_ui_egui::i18n::Language::system();
-     // ...and its light or dark appearance (#239), until a theme is chosen and saved in ui.json.
--    app.ui.system_theme = true;
-+    app.ui.system_theme = false;
-+    app.ui.dark = true;
-     let Some(dir) = config_dir() else { return };
-     if let Ok(b) = std::fs::read(dir.join("ui.json"))
-         && let Ok(ui) = serde_json::from_slice::<gridcraft_ui_egui::UiState>(&b)
-     {
-         let saved = serde_json::from_slice(&b).ok().and_then(|v| gridcraft_ui_egui::i18n::saved_language(&v));
-@@ -260,17 +261,17 @@
-     }));
-     let args: Vec<String> = std::env::args().skip(1).collect();
-     // The restart helper a self-update spawns: it finishes the swap and relaunches, then exits.
-     if let Some(done) = craft_update::self_update::finish(&gridcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>()) {
-         if let Err(e) = done {
--            eprintln!("GridCraft update helper failed: {e}");
-+            eprintln!("Sheets update helper failed: {e}");
-             std::process::exit(1);
-         }
-         return Ok(());
-     }
-     if args.iter().any(|a| a == "--version" || a == "-V") {
--        println!("GridCraft {}", env!("CARGO_PKG_VERSION"));
-+        println!("Sheets {}", env!("CARGO_PKG_VERSION"));
-         return Ok(());
-     }
-     let mut control_port: Option<u16> = std::env::var("GRIDCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok());
-     let mut control_token: Option<String> = std::env::var("GRIDCRAFT_CONTROL_TOKEN").ok();
-     let mut sample: Option<String> = None;
-@@ -300,11 +301,11 @@
-     // first. Runs without preferences (agents' test runs) log to standard error only, so they
-     // don't rotate away the user's own logs.
-     if let Some(logger) = logger {
-         match log_dir().filter(|_| prefs_enabled()) {
-             Some(dir) => match logger.attach_dir(&dir) {
--                Ok(path) => log::info!("GridCraft {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
-+                Ok(path) => log::info!("Sheets {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
-                 // Standard error only by now (`attach_dir` gave up on the file); unlike `eprintln!`, never panics.
-                 Err(e) => log::warn!("no log file: {e}"),
-             },
-             None => logger.no_file(),
-         }
-@@ -330,14 +331,14 @@
-     // only logged. Each replaces the untouched blank Book1, as a file opened from Finder does.
-     for f in &files {
-         app.open_path(f);
-     }
-     let mut viewport = egui::ViewportBuilder::default()
--        .with_title("GridCraft")
-+        .with_title("Sheets")
-         .with_inner_size([1440.0, 900.0])
-         .with_min_inner_size([640.0, 420.0])
--        .with_app_id("ai.storyteller.gridcraft")
-+        .with_app_id("systems.mantis.greyward.Sheets")
-         .with_drag_and_drop(true);
-     if cfg!(target_os = "macos") {
-         viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
-     }
-     if let Some(i) = icon() {
-@@ -381,11 +382,11 @@
-     // The app waits here until a start gets as far as creating it; a start that fails before
-     // (no graphics adapter, device or surface) leaves it here for the next attempt.
-     let pending = std::cell::Cell::new(Some(app));
-     let run = |options: eframe::NativeOptions| {
-         eframe::run_native(
--            "GridCraft",
-+            "Sheets",
-             options,
-             Box::new(|cc| {
-                 let Some(mut app) = pending.take() else {
-                     return Err("the app was already created".into());
-                 };
-@@ -447,9 +448,9 @@
-         let mac = extensions(plist, "<key>CFBundleTypeExtensions</key>", "<string>", '<');
-         let win = extensions(wxs, "Key=\"Software\\Classes\\.", "", '\\');
-         assert!(mac.iter().any(|e| e == "xlsx"), "Info.plist.in extensions not found: {mac:?}");
-         assert_eq!(mac, win);
-         for ext in &mac {
--            assert!(FileKind::from_path(&format!("book.{ext}")).is_some(), "GridCraft doesn't open .{ext}");
--        }
--    }
--}
-+            assert!(FileKind::from_path(&format!("book.{ext}")).is_some(), "Sheets doesn't open .{ext}");
-+        }
-+    }
-+}
 diff --git a/apps/gridcraft/src/native_menu.rs b/apps/gridcraft/src/native_menu.rs
 --- a/apps/gridcraft/src/native_menu.rs
 +++ b/apps/gridcraft/src/native_menu.rs
-@@ -182,11 +182,11 @@
+@@ -182,11 +182,11 @@ [greyward-presentation]
              "Help",
              vec![
                  ("Check for Updates…", "app.checkForUpdates", None),
@@ -1305,7 +1170,7 @@ diff --git a/apps/gridcraft/src/native_menu.rs b/apps/gridcraft/src/native_menu.
          ),
      ]
  }
-@@ -220,22 +220,22 @@
+@@ -220,22 +220,22 @@ [greyward-presentation]
  }
  
  impl NativeMenu {
@@ -1334,7 +1199,7 @@ diff --git a/apps/gridcraft/src/native_menu.rs b/apps/gridcraft/src/native_menu.
 diff --git a/apps/gridcraft/src/print.rs b/apps/gridcraft/src/print.rs
 --- a/apps/gridcraft/src/print.rs
 +++ b/apps/gridcraft/src/print.rs
-@@ -41,11 +41,11 @@
+@@ -41,11 +41,11 @@ [greyward-presentation]
                      Duplex::ShortEdge => craft_print::Duplex::ShortEdge,
                      Duplex::Off => craft_print::Duplex::Off,
                  }),
@@ -1347,3 +1212,40 @@ diff --git a/apps/gridcraft/src/print.rs b/apps/gridcraft/src/print.rs
              let _ = sender.send(craft_print::submit(&bytes, &job).map_err(|error| error.to_string()));
          });
          if let Ok(worker) = worker {
+diff --git a/crates/ui-egui/src/channel.rs b/crates/ui-egui/src/channel.rs
+--- a/crates/ui-egui/src/channel.rs
++++ b/crates/ui-egui/src/channel.rs
+@@ -12,3 +12,3 @@
+ /// The stable window/Wayland app id, matching the `.desktop` file and the hicolor icon name.
+-pub const APP_ID: &str = "ai.storyteller.gridcraft";
++pub const APP_ID: &str = "systems.mantis.greyward.Sheets";
+ /// The nightly window id and Windows AUMID.
+@@ -57,3 +57,3 @@ [greyward-presentation]
+     match channel {
+-        Channel::Stable => "GridCraft",
++        Channel::Stable => "Sheets",
+         Channel::NightlyV1 => "GridCraft Nightly",
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -28,7 +28,7 @@
+ /// Ask for a check; the next frame's `tick` starts it. A manual one reports every outcome.
+-pub(crate) fn start(app: &mut SheetApp, manual: bool) {
++pub(crate) fn start(_app: &mut SheetApp, manual: bool) {
+     if manual {
+-        app.updates_rt.manual = true;
+-    } else {
+-        app.updates_rt.startup = true;
++        if let Err(error) = std::process::Command::new("/usr/bin/greyward-security-center-route").arg("updates").spawn() {
++            log::error!("Could not open GREYWARD Update Center: {error}");
++        }
+     }
+diff --git a/apps/gridcraft/src/main.rs b/apps/gridcraft/src/main.rs
+--- a/apps/gridcraft/src/main.rs
++++ b/apps/gridcraft/src/main.rs
+@@ -134,3 +134,4 @@ [greyward-presentation]
+     // ...and its light or dark appearance (#239), until a theme is chosen and saved in ui.json.
+-    app.ui.system_theme = true;
++    app.ui.system_theme = false;
++    app.ui.dark = true;
+     let Some(dir) = config_dir() else { return };

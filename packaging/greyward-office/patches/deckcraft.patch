@@ -16,7 +16,7 @@ diff --git a/packaging/linux/ai.storyteller.deckcraft.mime.xml b/packaging/linux
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -48,7 +48,7 @@
+@@ -48,7 +48,7 @@ [greyward-presentation]
          "paragraph" => "Paragraph",
          "tabs" => "Tabs",
          "font" => "Font",
@@ -25,7 +25,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
          "preferences" => "Preferences",
          "autocorrect" => "AutoCorrect",
          "gridOptions" => "Grid Options",
-@@ -70,10 +70,10 @@
+@@ -70,10 +70,10 @@ [greyward-presentation]
          "smartart" => "Choose a SmartArt Graphic",
          "bullets" => "Bullets and Numbering",
          "action" => "Action Settings",
@@ -41,7 +41,7 @@ diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -137,7 +137,7 @@
+@@ -137,7 +137,7 @@ [greyward-presentation]
          Some("Cmd+P"),
          "{layout?, perPage?, slides?, includeHidden?, frame?, paper?: letter|a4|legal|a3, orientation?: portrait|landscape}",
      ),
@@ -53,7 +53,7 @@ diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -307,7 +307,7 @@
+@@ -307,7 +307,7 @@ [greyward-presentation]
                  ("Set Up Show…", "show.setup"),
              ],
          ),
@@ -65,7 +65,7 @@ diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
 diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 --- a/crates/ui-egui/src/theme.rs
 +++ b/crates/ui-egui/src/theme.rs
-@@ -6,8 +6,8 @@
+@@ -6,8 +6,8 @@ [greyward-presentation]
  #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
  #[serde(rename_all = "camelCase")]
  pub enum Brightness {
@@ -75,7 +75,7 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
      Dark,
  }
  
-@@ -88,20 +88,20 @@
+@@ -88,20 +88,20 @@ [greyward-presentation]
      pub fn dark() -> Self {
          Tokens {
              dark: true,
@@ -107,7 +107,7 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
              accent_text: Color32::WHITE,
              contextual: Color32::from_rgb(0xF5, 0x8A, 0x4B),
              selection: Color32::from_rgb(0xAA, 0xAA, 0xAA),
-@@ -110,10 +110,10 @@
+@@ -110,10 +110,10 @@ [greyward-presentation]
              guide: Color32::from_rgb(0xF2, 0x8A, 0x4B),
              caret: Color32::BLACK,
              text_selection: Color32::from_rgba_unmultiplied(0x5A, 0x8F, 0xE0, 90),
@@ -125,7 +125,7 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -123,7 +123,7 @@
+@@ -123,7 +123,7 @@ [greyward-presentation]
          FilePurpose::Open => open_command(name),
          FilePurpose::Infer => infer_command(name, bytes),
      };
@@ -134,7 +134,7 @@ diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
  }
  
  impl SlideApp {
-@@ -199,7 +199,7 @@
+@@ -199,7 +199,7 @@ [greyward-presentation]
              "deckcraft" => ("deckcraft", "deckcraft", false),
              "gif" => ("gif", "gif", false),
              other => {
@@ -146,7 +146,7 @@ diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 diff --git a/crates/ui-egui/src/backstage/files.rs b/crates/ui-egui/src/backstage/files.rs
 --- a/crates/ui-egui/src/backstage/files.rs
 +++ b/crates/ui-egui/src/backstage/files.rs
-@@ -210,7 +210,7 @@
+@@ -210,7 +210,7 @@ [greyward-presentation]
      ui.horizontal(|ui| {
          let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
          crate::dialogs::paint_logo(ui.painter(), r);
@@ -158,7 +158,7 @@ diff --git a/crates/ui-egui/src/backstage/files.rs b/crates/ui-egui/src/backstag
 diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage/info.rs
 --- a/crates/ui-egui/src/backstage/info.rs
 +++ b/crates/ui-egui/src/backstage/info.rs
-@@ -4,7 +4,7 @@
+@@ -4,7 +4,7 @@ [greyward-presentation]
  /// Save As and Change File Type: (id for [`SlideApp::export_as`], label, detail).
  pub const SAVE_TYPES: [(&str, &str, &str); 7] = [
      ("pptx", "PowerPoint Presentation (*.pptx)", "Opens in PowerPoint and other presentation apps"),
@@ -167,7 +167,7 @@ diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage
      ("pdf", "PDF (*.pdf)", "A fixed copy that keeps its layout on any device"),
      ("outline", "Outline (*.txt)", "The slide titles and bullet text as plain text"),
      ("rtf", "Outline/RTF (*.rtf)", "The slide titles and bullet text for word processors"),
-@@ -201,12 +201,12 @@
+@@ -201,12 +201,12 @@ [greyward-presentation]
              ui.horizontal(|ui| {
                  let (r, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
                  crate::dialogs::paint_logo(ui.painter(), r);
@@ -185,7 +185,7 @@ diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage
 diff --git a/crates/ui-egui/src/backstage/print.rs b/crates/ui-egui/src/backstage/print.rs
 --- a/crates/ui-egui/src/backstage/print.rs
 +++ b/crates/ui-egui/src/backstage/print.rs
-@@ -84,9 +84,9 @@
+@@ -84,9 +84,9 @@ [greyward-presentation]
              dim(
                  ui,
                  if app.services.pick_save.is_some() {
@@ -200,7 +200,7 @@ diff --git a/crates/ui-egui/src/backstage/print.rs b/crates/ui-egui/src/backstag
 diff --git a/crates/ui-egui/src/backstage/tests.rs b/crates/ui-egui/src/backstage/tests.rs
 --- a/crates/ui-egui/src/backstage/tests.rs
 +++ b/crates/ui-egui/src/backstage/tests.rs
-@@ -596,7 +596,7 @@
+@@ -596,7 +596,7 @@ [greyward-presentation]
      }
      h.run_steps(2);
      assert!(h.state().session.documents().is_empty());
@@ -212,7 +212,7 @@ diff --git a/crates/ui-egui/src/backstage/tests.rs b/crates/ui-egui/src/backstag
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
 --- a/crates/ui-egui/src/dialogs/about.rs
 +++ b/crates/ui-egui/src/dialogs/about.rs
-@@ -20,11 +20,11 @@
+@@ -20,11 +20,11 @@ [greyward-presentation]
      ui.vertical_centered(|ui| {
          let (r, _) = ui.allocate_exact_size(vec2(64.0, 64.0), Sense::hover());
          paint_logo(ui.painter(), r);
@@ -226,7 +226,7 @@ diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/ab
          ui.add_space(6.0);
          ui.hyperlink_to("Join our community on Discord", deckcraft_engine::links::DISCORD);
          ui.hyperlink_to("getartcraft.com/apps/deckcraft", deckcraft_engine::links::APP_PAGE);
-@@ -51,18 +51,19 @@
+@@ -51,18 +51,19 @@ [greyward-presentation]
  
  /// DeckCraft's mark, drawn in code: a slide card with a play triangle in our orange.
  pub fn paint_logo(p: &egui::Painter, r: Rect) {
@@ -260,7 +260,7 @@ diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/ab
 diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/find.rs
 --- a/crates/ui-egui/src/dialogs/find.rs
 +++ b/crates/ui-egui/src/dialogs/find.rs
-@@ -49,7 +49,7 @@
+@@ -49,7 +49,7 @@ [greyward-presentation]
                  p["with"] = json!(d.get("with", ""));
                  let msg = match app.session.execute("text.replace", &p) {
                      Ok(v) => format!("Replaced {} occurrence(s).", v.get("replaced").and_then(Value::as_u64).unwrap_or(0)),
@@ -269,7 +269,7 @@ diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/fin
                  };
                  d.fields.insert("status".into(), msg);
                  d.fields.remove("cur");
-@@ -64,7 +64,7 @@
+@@ -64,7 +64,7 @@ [greyward-presentation]
      if find_next {
          let list = app.session.execute("text.find", &q).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default();
          if list.is_empty() {
@@ -278,37 +278,10 @@ diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/fin
              d.fields.remove("cur");
          } else {
              let n = d.get("next", "0").parse::<usize>().unwrap_or(0) % list.len();
-diff --git a/crates/ui-egui/src/dialogs/updates_ui.rs b/crates/ui-egui/src/dialogs/updates_ui.rs
---- a/crates/ui-egui/src/dialogs/updates_ui.rs
-+++ b/crates/ui-egui/src/dialogs/updates_ui.rs
-@@ -21,14 +21,17 @@
-     }
- }
- 
--pub(crate) fn enable(app: &mut SlideApp) {
--    app.updates_rt.enabled = true;
-+pub(crate) fn enable(_app: &mut SlideApp) {
-+    // GREYWARD Update Center owns background update checks.
- }
- 
--/// Help > Check for Updates…: runs a check and reports the outcome either way.
--pub(crate) fn request_check(app: &mut SlideApp) {
--    if !matches!(app.updates_rt.updater.status(), Status::Checking) {
--        app.updates_rt.check_requested = true;
-+/// Help > Check for Updates opens GREYWARD Update Center.
-+pub(crate) fn request_check(_app: &mut SlideApp) {
-+    #[cfg(not(target_arch = "wasm32"))]
-+    if let Err(error) = std::process::Command::new("/usr/bin/greyward-security-center-route")
-+        .arg("updates").spawn()
-+    {
-+        log::error!("Could not open GREYWARD Update Center: {error}");
-     }
- }
- 
 diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/title_bar.rs
 --- a/crates/ui-egui/src/ribbon/title_bar.rs
 +++ b/crates/ui-egui/src/ribbon/title_bar.rs
-@@ -55,7 +55,7 @@
+@@ -55,7 +55,7 @@ [greyward-presentation]
          let dirty = app.session.active().is_some_and(|d| d.is_dirty());
          crate::qat::show(app, &mut child);
          let title =
@@ -320,7 +293,7 @@ diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/
 diff --git a/crates/ui-egui/src/show/presenter.rs b/crates/ui-egui/src/show/presenter.rs
 --- a/crates/ui-egui/src/show/presenter.rs
 +++ b/crates/ui-egui/src/show/presenter.rs
-@@ -148,7 +148,7 @@
+@@ -148,7 +148,7 @@ [greyward-presentation]
      };
      ctx.show_viewport_immediate(
          egui::ViewportId::from_hash_of("deckcraft_presenter"),
@@ -332,7 +305,7 @@ diff --git a/crates/ui-egui/src/show/presenter.rs b/crates/ui-egui/src/show/pres
 diff --git a/apps/deckcraft/src/logging.rs b/apps/deckcraft/src/logging.rs
 --- a/apps/deckcraft/src/logging.rs
 +++ b/apps/deckcraft/src/logging.rs
-@@ -513,7 +513,7 @@
+@@ -513,7 +513,7 @@ [greyward-presentation]
      fn the_logger_filters_records_and_writes_them_to_the_attached_file() {
          let dir = temp_dir("logger");
          let logger = AppLogger::new(Filter::parse(DEFAULT_FILTER), false);
@@ -341,7 +314,7 @@ diff --git a/apps/deckcraft/src/logging.rs b/apps/deckcraft/src/logging.rs
          record(&logger, log::Level::Info, "wgpu_core::device", "too chatty");
          let path = logger.attach_dir(&dir).expect("attach");
          assert_eq!(path, dir.join(LOG_FILE));
-@@ -522,7 +522,7 @@
+@@ -522,7 +522,7 @@ [greyward-presentation]
          let text = read(&path);
          let lines: Vec<&str> = text.lines().collect();
          assert_eq!(lines.len(), 2, "{text}");
@@ -350,88 +323,10 @@ diff --git a/apps/deckcraft/src/logging.rs b/apps/deckcraft/src/logging.rs
          assert!(lines.get(1).is_some_and(|l| l.ends_with("wgpu_hal::vulkan: a real warning")), "{text}");
          assert!(logger.enabled(&log::Metadata::builder().level(log::Level::Info).target("deckcraft_engine::recovery").build()));
          assert!(!logger.enabled(&log::Metadata::builder().level(log::Level::Info).target("naga").build()));
-diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
---- a/apps/deckcraft/src/main.rs
-+++ b/apps/deckcraft/src/main.rs
-@@ -69,9 +69,9 @@
- /// The per-user settings directory: `ui.json`, `prefs.json` and `logs/` live here.
- fn config_dir() -> Option<std::path::PathBuf> {
-     if cfg!(target_os = "macos") {
--        std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support/DeckCraft"))
-+        std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support/Slides"))
-     } else if cfg!(windows) {
--        std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("DeckCraft"))
-+        std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("Slides"))
-     } else {
-         std::env::var_os("XDG_CONFIG_HOME")
-             .map(std::path::PathBuf::from)
-@@ -117,7 +117,7 @@
-                 "theme" => d.add_filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).add_filter("Office Theme", &["thmx"]),
-                 _ => d
-                     .add_filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx"])
--                    .add_filter("DeckCraft", &["deckcraft"])
-+                    .add_filter("Slides", &["deckcraft"])
-                     .add_filter("PowerPoint", &["pptx", "potx", "ppsx"])
-                     .add_filter("Outline", &["txt", "md"]),
-             };
-@@ -137,7 +137,7 @@
-     }
- }
- 
--const APP_ID: &str = "ai.storyteller.deckcraft";
-+const APP_ID: &str = "systems.mantis.greyward.Slides";
- 
- const USAGE: &str = "\
- Usage: deckcraft [--control PORT] [--sample] [--show] [FILE...]
-@@ -191,7 +191,7 @@
-     let logger = logging::install();
-     if let Some(done) = craft_update::self_update::finish(&deckcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>()) {
-         if let Err(e) = done {
--            eprintln!("DeckCraft update helper failed: {e}");
-+            eprintln!("Slides update helper failed: {e}");
-             std::process::exit(1);
-         }
-         return Ok(());
-@@ -208,7 +208,7 @@
-             }
-             Startup::Run { control_port, files, sample, show } => (control_port, files, sample, show),
-         };
--    log::info!("DeckCraft {} ({} {})", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
-+    log::info!("Slides {} ({} {})", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
-     // The log file lives under the settings directory; opened after the arguments, so `--help` and
-     // `--version` leave no file behind. Records logged until now are written to it first.
-     if let Some(logger) = logger {
-@@ -223,7 +223,7 @@
-     }
-     let mut options = eframe::NativeOptions {
-         viewport: egui::ViewportBuilder::default()
--            .with_title("DeckCraft")
-+            .with_title("Slides")
-             .with_inner_size([1440.0, 900.0])
-             .with_min_inner_size([900.0, 560.0])
-             .with_drag_and_drop(true)
-@@ -243,7 +243,7 @@
-         display::Choice::None => {
-             // winit's own error says little to someone who started DeckCraft from a console.
-             log::error!("no display: DISPLAY and WAYLAND_DISPLAY are not set");
--            eprintln!("DeckCraft needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
-+            eprintln!("Slides needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
-             false
-         }
-     };
-@@ -264,7 +264,7 @@
-     #[cfg(target_os = "macos")]
-     let apple_events = &apple_events;
-     eframe::run_native(
--        "DeckCraft",
-+        "Slides",
-         options,
-         Box::new(move |cc| {
-             deckcraft_ui_egui::install_ime_pass_hooks(&cc.egui_ctx);
 diff --git a/apps/deckcraft/src/pasteboard.rs b/apps/deckcraft/src/pasteboard.rs
 --- a/apps/deckcraft/src/pasteboard.rs
 +++ b/apps/deckcraft/src/pasteboard.rs
-@@ -43,11 +43,11 @@
+@@ -43,11 +43,11 @@ [greyward-presentation]
          }
          let previous = arboard::Clipboard::new().ok().and_then(|mut cb| cb.get_text().ok());
          let _restore = Restore(previous);
@@ -445,3 +340,40 @@ diff --git a/apps/deckcraft/src/pasteboard.rs b/apps/deckcraft/src/pasteboard.rs
          let mut cb = arboard::Clipboard::new().expect("pasteboard");
          let img = arboard::ImageData { width: 1, height: 1, bytes: Cow::Owned(vec![255, 0, 0, 255]) };
          cb.set_image(img).expect("set image");
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -4,3 +4,3 @@
+ /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
+-pub const APP_ID: &str = "ai.storyteller.deckcraft";
++pub const APP_ID: &str = "systems.mantis.greyward.Slides";
+ 
+@@ -43,3 +43,3 @@ [greyward-presentation]
+     match identity {
+-        LaunchIdentity::Stable => "DeckCraft",
++        LaunchIdentity::Stable => "Slides",
+         LaunchIdentity::NightlyV1 => "DeckCraft Nightly",
+diff --git a/crates/ui-egui/src/dialogs/updates_ui.rs b/crates/ui-egui/src/dialogs/updates_ui.rs
+--- a/crates/ui-egui/src/dialogs/updates_ui.rs
++++ b/crates/ui-egui/src/dialogs/updates_ui.rs
+@@ -38,5 +38,3 @@
+ 
+-pub(crate) fn enable(app: &mut SlideApp) {
+-    app.updates_rt.enabled = true;
+-}
++pub(crate) fn enable(_app: &mut SlideApp) {}
+ 
+@@ -44,10 +42,5 @@
+ /// update check of its own (the Launcher owns the install) and never touches Stable's updater.
+-pub(crate) fn request_check(app: &mut SlideApp) -> Result<(), String> {
+-    if !app.updates_rt.stable_services {
+-        return Err(NIGHTLY_UPDATES.into());
+-    }
+-    if !matches!(app.updates_rt.updater.status(), Status::Checking) {
+-        app.updates_rt.check_requested = true;
+-    }
+-    Ok(())
++pub(crate) fn request_check(_app: &mut SlideApp) -> Result<(), String> {
++    std::process::Command::new("/usr/bin/greyward-security-center-route")
++        .arg("updates").spawn().map(|_| ()).map_err(|error| error.to_string())
+ }
