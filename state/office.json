@@ -1,7 +1,7 @@
 {
   "attemptCycle": 5,
-  "attemptRun": "46536635606",
-  "attemptSourceManifestSha256": "971e6c42236bd1ca060ac390ccc017089b8f92a42e54bfa332fee311f0740946",
+  "attemptRun": "46543164469",
+  "attemptSourceManifestSha256": "cd62b261f7b1360f73adf4be2638f4fbf649414a330bcdeb2445795e277b09bb",
   "channelVerified": "office-f44-x86_64-g16",
   "completedCycle": 1,
   "current": "office-f44-x86_64-g16",
@@ -24,12 +24,12 @@
       "tagCommit": "502885831a00b62f60c954a1b82b83e8f75277c6"
     }
   ],
-  "lastAttempt": "2026-11-30T23:26:39Z",
+  "lastAttempt": "2026-12-01T00:12:01Z",
   "lastVerifiedAt": "2026-11-06T01:59:45Z",
   "metadataCommit": "75d416f63d30115fea0668b5417e16f16a6882a8",
-  "nextGeneration": 40,
+  "nextGeneration": 41,
   "pending": null,
-  "reservedGeneration": 39,
+  "reservedGeneration": 40,
   "schema": "greyward.office-automation-state/v1",
   "sourceManifestSha256": "2631ae54ee5f04c1d906a3c868bfdcbb9737ce9f7d84ddcbf760fdb72de3278b"
 }
