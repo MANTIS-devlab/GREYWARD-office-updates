@@ -694,6 +694,40 @@ class TransportTests(unittest.TestCase):
 
 
 class OrchestrationTests(unittest.TestCase):
+    def test_artifact_budget_accepts_larger_app_and_rejects_an_oversize_upload(self):
+        import os
+        import transfer
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            incoming = root / 'incoming'
+            incoming.mkdir()
+            candidate = root / 'candidate.json'
+            source = ROOT / 'packaging/greyward-office/source.json'
+            candidate.write_bytes(source.read_bytes())
+            filenames = transfer.expected_files(json.loads(candidate.read_bytes()), 'pdf')
+            for name in filenames:
+                data = None
+                if name == 'pdf-engine.json':
+                    data = {'pdf': {'round_trip': True}}
+                if name == 'pdf-gui.json':
+                    data = {'private_x11_startup': True, 'no_tcp_udp_listener': True}
+                (incoming / name).write_text(json.dumps(data))
+            stat = Path.stat
+            for mebibytes in (420, 451):
+                def sized_stat(path, *args, **kwargs):
+                    result = stat(path, *args, **kwargs)
+                    if path.name.endswith('.src.rpm'):
+                        fields = list(result)
+                        fields[6] = mebibytes * 1024 * 1024
+                        return os.stat_result(fields)
+                    return result
+                with patch.object(Path, 'stat', sized_stat):
+                    if mebibytes == 420:
+                        transfer.validate_transfer(ROOT, incoming, candidate, 'pdf')
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'above the .*byte budget'):
+                            transfer.validate_transfer(ROOT, incoming, candidate, 'pdf')
+
     def state(self):
         policy = json.loads((AUTOMATION / 'policy.json').read_text()); policy['enabled'] = True
         state = model.new_state('2026-01-01T00:00:00Z')

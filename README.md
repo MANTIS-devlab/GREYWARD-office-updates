@@ -20,7 +20,8 @@ Other interrupted drafts retain the existing 48-hour expiry.
 
 Builds have no signing or publication credentials. A separate transfer job
 moves one application at a time into a private draft and removes the Actions
-artifact; signing is a different job. Native DNF verification and a pinned
+artifact. Each transfer has a 450 MiB limit within the 500 MiB free storage
+allowance. Signing is a different job. Native DNF verification and a pinned
 public key gate the channel. Failed compatibility checks keep the prior version.
 
 The same adaptation code checks candidates and builds RPMs. Desktop identity,

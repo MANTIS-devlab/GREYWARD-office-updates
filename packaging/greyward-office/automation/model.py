@@ -7,7 +7,7 @@ UTC = dt.timezone.utc
 SLUGS = ('writer', 'sheets', 'pdf', 'slides')
 TAG = re.compile(r'office-f44-x86_64-g([1-9][0-9]{0,8})\Z')
 SHA = re.compile(r'[0-9a-f]{64}\Z')
-MAX_ARTIFACT_BYTES = 350 * 1024 * 1024
+MAX_ARTIFACT_BYTES = 450 * 1024 * 1024
 LOG_RETENTION_DAYS = 14
 
 

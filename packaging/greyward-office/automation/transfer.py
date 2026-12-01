@@ -29,9 +29,11 @@ def validate_transfer(repo, incoming, candidate, slug):
     files = list(incoming.iterdir())
     if {p.name for p in files} != expected_files(lock, slug) or any(not p.is_file() or p.is_symlink() for p in files):
         raise ValueError('Build output must be exactly the regular expected five files')
-    # Avoid exceeding the free Actions artifact allowance even as sources grow.
-    if sum(p.stat().st_size for p in files) > MAX_ARTIFACT_BYTES:
-        raise ValueError('One-app artifact exceeds the reviewed free-storage budget')
+    # One app is staged at a time, leaving room for the small candidate artifact.
+    size = sum(p.stat().st_size for p in files)
+    if size > MAX_ARTIFACT_BYTES:
+        raise ValueError(f'{slug} artifact requires {size} bytes, above the {MAX_ARTIFACT_BYTES}-byte budget')
+    print(f'{slug} artifact uses {size} of {MAX_ARTIFACT_BYTES} available bytes', flush=True)
     engine = json.loads((incoming / (slug + '-engine.json')).read_text())
     gui = json.loads((incoming / (slug + '-gui.json')).read_text())
     if set(engine) != {slug} or not engine[slug] or any(v is not True for v in engine[slug].values()):

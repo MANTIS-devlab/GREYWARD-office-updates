@@ -293,7 +293,7 @@
     "packaging/greyward-office/render-icons.py": "c9d80f131e14393a67a34e9c16b089b7e28a87658c8b27b4a465da30d190a7b7",
     "packaging/greyward-office/resource_inputs.py": "8b7eb9e2073ab97f982ff44fafdc24065169a622b0a7f5e60ac2bbb82f2af73a",
     "packaging/greyward-office/vendor_inputs.py": "7cacec958175688424d4b7730448ed9acd4763ca7740d8f3b55e25d1475cd546",
-    "packaging/greyward-office/automation/model.py": "24fa141af62b1e1eb6d0c779dadbd9208f86d190abe83f94a16ac314aebbe9ad",
+    "packaging/greyward-office/automation/model.py": "75083dbf4eb04e2ed030f7e7bc20ae93d3b7b8ad6bff80d933e54a1dbd6e92ed",
     "packaging/greyward-office/automation/Containerfile": "56e73851225cf33022b0fce4f6292f340b7b96f4cbee4395f32a32d62334626e",
     "packaging/greyward-office/automation/dependency-policy.json": "4f17760fec051a7a3fef801f9e99306f836f8843321547001fb6e6d9ad505816",
     "packaging/greyward-office/upstream.py": "46b7f19adf4c9db9a0de1b845fb9f1b022c3f5c3f171d8bf570f66e4aab8bbfc",
