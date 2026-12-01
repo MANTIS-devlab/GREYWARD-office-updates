@@ -2,9 +2,9 @@
   "attemptCycle": 5,
   "attemptRun": "46543164469",
   "attemptSourceManifestSha256": "cd62b261f7b1360f73adf4be2638f4fbf649414a330bcdeb2445795e277b09bb",
-  "channelVerified": "office-f44-x86_64-g16",
-  "completedCycle": 1,
-  "current": "office-f44-x86_64-g16",
+  "channelVerified": null,
+  "completedCycle": 5,
+  "current": "office-f44-x86_64-g40",
   "epoch": "2026-10-27T21:08:51Z",
   "generations": [
     {
@@ -22,19 +22,22 @@
       "releaseId": 435956383,
       "tag": "office-f44-x86_64-g16",
       "tagCommit": "502885831a00b62f60c954a1b82b83e8f75277c6"
+    },
+    {
+      "generation": 40,
+      "inventorySha256": "e26575fb642ff17821371dd222249c590a377ec94ffa22f651c821282c26e706",
+      "publishedAt": "2026-12-01T02:16:32Z",
+      "releaseId": 464132469,
+      "tag": "office-f44-x86_64-g40",
+      "tagCommit": "51ca83cba3bb396afa37e39f0cc0e80eab71d4c9"
     }
   ],
   "lastAttempt": "2026-12-01T00:12:01Z",
-  "lastVerifiedAt": "2026-11-06T01:59:45Z",
-  "metadataCommit": "75d416f63d30115fea0668b5417e16f16a6882a8",
+  "lastVerifiedAt": "2026-12-01T02:16:32Z",
+  "metadataCommit": "e3dff1bd570e8b73df8be9b149d2350a89c89bb7",
   "nextGeneration": 41,
-  "pending": {
-    "createdAt": "2026-12-01T00:54:09Z",
-    "releaseId": 464132469,
-    "tag": "office-f44-x86_64-g40",
-    "tagCommit": "51ca83cba3bb396afa37e39f0cc0e80eab71d4c9"
-  },
+  "pending": null,
   "reservedGeneration": 40,
   "schema": "greyward.office-automation-state/v1",
-  "sourceManifestSha256": "2631ae54ee5f04c1d906a3c868bfdcbb9737ce9f7d84ddcbf760fdb72de3278b"
+  "sourceManifestSha256": "9d1c9c87b33541ccf6b40dd8fc2c4bc92889186cc650fb6f87d7a67c6db69c6f"
 }
