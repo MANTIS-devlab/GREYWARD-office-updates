@@ -36,7 +36,12 @@
   "lastVerifiedAt": "2026-12-01T02:16:32Z",
   "metadataCommit": "e3dff1bd570e8b73df8be9b149d2350a89c89bb7",
   "nextGeneration": 42,
-  "pending": null,
+  "pending": {
+    "createdAt": "2026-12-03T20:29:32Z",
+    "releaseId": 468308323,
+    "tag": "office-f44-x86_64-g41",
+    "tagCommit": "de5fdc46a1f85812756f40ef637e445c7407a500"
+  },
   "reservedGeneration": 41,
   "schema": "greyward.office-automation-state/v1",
   "sourceManifestSha256": "9d1c9c87b33541ccf6b40dd8fc2c4bc92889186cc650fb6f87d7a67c6db69c6f"
