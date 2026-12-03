@@ -2,7 +2,7 @@
   "attemptCycle": 6,
   "attemptRun": "47187076871",
   "attemptSourceManifestSha256": "9d1c9c87b33541ccf6b40dd8fc2c4bc92889186cc650fb6f87d7a67c6db69c6f",
-  "channelVerified": null,
+  "channelVerified": "office-f44-x86_64-g41",
   "completedCycle": 6,
   "current": "office-f44-x86_64-g41",
   "epoch": "2026-10-27T21:08:51Z",
