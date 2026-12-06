@@ -8,15 +8,6 @@
   "epoch": "2026-10-27T21:08:51Z",
   "generations": [
     {
-      "generation": 9,
-      "inventorySha256": "f37bef5720ab6e1cf74f3554d47391b55c69a0a058fb0c824402800a545865b9",
-      "publishedAt": "2026-10-27T22:23:00Z",
-      "releaseId": 426011246,
-      "tag": "office-f44-x86_64-g9",
-      "tagCommit": "fcf2a3f52e84a2f2815f20faf743244f1e91e5c1",
-      "withdrawnAt": "2026-12-03T21:46:24Z"
-    },
-    {
       "generation": 16,
       "inventorySha256": "a4158c35d8ac1dcaa63e3ec9052b6eb3404b9c840d75af7c86338e06c2e61cda",
       "publishedAt": "2026-11-06T01:59:45Z",
