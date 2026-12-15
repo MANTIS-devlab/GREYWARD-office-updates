@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prepare import digest, extract, verified_file
 from upstream import discover, request_json, stable_release
 from automation.model import exact_adaptations
+from seal import reviewed_recipe
 from notice import review_notice
 from resource_inputs import declared_fonts, declared_language, validate_record, validate_fonts
 
@@ -246,7 +247,10 @@ def prepare_family(repo, cache, output, bootstrap=False, generation=None):
             if commit != app['commit']:
                 raise ValueError('Published upstream tag moved: ' + app['slug'])
             continue
+        app.update(reviewed_recipe(app, value['version']))
         patch = repo / 'packaging/greyward-office' / app['patch']
+        if digest(patch) != app['patchSha256']:
+            raise ValueError('Unreviewed candidate patch: ' + app['slug'])
         archive_data, archive = pinned_download(cache, app['upstream'], commit)
         with tempfile.TemporaryDirectory(prefix='office-compatible-') as scratch:
             scratch = Path(scratch)

@@ -338,6 +338,7 @@ class NoticePolicyTests(unittest.TestCase):
             (office / 'reviewed.patch').write_bytes(CompatibilityTests.PATCH)
             app = {'slug': 'writer', 'upstream': 'wordcraft', 'version': '1.0.0',
                    'commit': 'a' * 40, 'archive': 'old.tar.gz', 'patch': 'reviewed.patch',
+                   'patchSha256': hashlib.sha256(CompatibilityTests.PATCH).hexdigest(),
                    'noticeSha256': hashlib.sha256((old / 'NOTICE').read_bytes()).hexdigest(),
                    'fontsCommit': 'pin', 'adaptedInputs': {'src/main.rs': 'unused'}}
             manifest = {'applications': [app], 'rpmRelease': 9, 'fonts': [{'commit': 'pin'}]}
@@ -547,9 +548,28 @@ class SealingTests(unittest.TestCase):
             candidate = copy.deepcopy(self.base); candidate['applications'][0][field] = 'b' * len(candidate['applications'][0][field])
             with self.subTest(field=field), self.assertRaises(ValueError): self.validate(self.base, candidate)
 
+    def future_writer(self, candidate):
+        from seal import reviewed_recipe
+        app = candidate['applications'][0]
+        app.update(reviewed_recipe(app, '99.0.0'))
+        app['adaptedInputs']['crates/ui-egui/src/os_window.rs'] = 'a' * 64
+        return app
+
+    def test_writer_upgrade_requires_the_reviewed_patch_and_identity(self):
+        for field in ('patch', 'patchSha256', 'adaptedInputs'):
+            candidate = copy.deepcopy(self.base)
+            app = self.future_writer(candidate)
+            app.update(version='99.0.0', tag='v99.0.0')
+            if field == 'adaptedInputs':
+                app[field]['crates/ui-egui/src/os_window.rs'] = None
+            else:
+                app[field] = 'unreviewed'
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.validate(self.base, candidate)
+
     def test_new_version_can_pin_a_new_notice_but_not_an_invalid_hash(self):
         candidate = copy.deepcopy(self.base)
-        app = candidate['applications'][0]
+        app = self.future_writer(candidate)
         app.update(version='99.0.0', tag='v99.0.0', noticeSha256='a' * 64)
         if app.get('fontsWorkflowSource'):
             app['fontsWorkflowSource']['commit'] = app['commit']
@@ -562,7 +582,7 @@ class SealingTests(unittest.TestCase):
         candidate['fonts'][0]['sha256'] = '0' * 64
         with self.assertRaisesRegex(ValueError, 'immutable font'): self.validate(self.base, candidate)
         candidate = copy.deepcopy(self.base)
-        app = candidate['applications'][0]
+        app = self.future_writer(candidate)
         app.update(version='99.0.0', tag='v99.0.0')
         app['fontsWorkflowSource']['commit'] = app['commit']
         app['languageData']['sha256'] = '0' * 64

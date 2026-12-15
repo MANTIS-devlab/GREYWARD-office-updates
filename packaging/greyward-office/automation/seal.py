@@ -20,6 +20,17 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def reviewed_recipe(app, version):
+    """Select the sole approved patch transition without editing published inputs."""
+    if (app['slug'] == 'writer' and app['patch'] == 'patches/wordcraft.patch'
+            and app['patchSha256'] == '4f79e765a40f7ba297b4394351ba9c7313239486a25cfb487272d73b086b1068'
+            and version != app['version'] and tuple(map(int, version.split('.'))) >= (0, 21, 0)):
+        return dict(app, patch='patches/wordcraft-desktop.patch',
+                    patchSha256='02d902e5cf042afec5efb26604e983dfd76f841ab11dce16d9a43cfb5e9ce5e1',
+                    adaptedInputs={**app['adaptedInputs'], 'crates/ui-egui/src/os_window.rs': None})
+    return app
+
+
 def validate_candidate(base, value):
     if set(base) != set(value) or type(value.get('rpmRelease')) is not int or value['rpmRelease'] < base['rpmRelease']:
         raise ValueError('Invalid candidate generation/schema')
@@ -37,12 +48,16 @@ def validate_candidate(base, value):
     if len({r['commit'] for r in value['fonts']}) != len(value['fonts']):
         raise ValueError('Duplicate font resource')
     for old, new in zip(base['applications'], value['applications']):
-        if set(old) != set(new) or any(old[k] != new[k] for k in old if k not in mutable):
-            raise ValueError('Candidate changed reviewed identity/patch/resources')
         if not re.fullmatch(r'(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})', new['version']):
             raise ValueError('Invalid stable version')
         if tuple(map(int, new['version'].split('.'))) < tuple(map(int, old['version'].split('.'))):
             raise ValueError('Upstream downgrade')
+        old = reviewed_recipe(old, new['version'])
+        if (old['patch'] == 'patches/wordcraft-desktop.patch'
+                and not new['adaptedInputs'].get('crates/ui-egui/src/os_window.rs')):
+            raise ValueError('Missing Writer window identity source')
+        if set(old) != set(new) or any(old[k] != new[k] for k in old if k not in mutable):
+            raise ValueError('Candidate changed reviewed identity/patch/resources')
         if new['version'] == old['version'] and any(new.get(k) != old.get(k) for k in mutable):
             raise ValueError('Published immutable version inputs changed')
         commit = new['commit']
@@ -75,7 +90,8 @@ def recipe_files(repo):
               'source.json', 'stage-channel.py', 'greyward-office.repo.in', 'migrate-associations.py',
               'office.spec.in', 'prepare.py', 'prepare-update.py', 'render-icons.py', 'repository.py',
               'upstream.py', 'verify-inputs.py', 'resource_inputs.py', 'vendor_inputs.py', 'licenses/CC-BY-SA-4.0.txt', 'licenses/README.md',
-              'keys/RPM-GPG-KEY-greyward-office.gpg', 'patches/wordcraft.patch', 'patches/gridcraft.patch',
+              'keys/RPM-GPG-KEY-greyward-office.gpg', 'patches/wordcraft.patch', 'patches/wordcraft-desktop.patch',
+              'patches/gridcraft.patch',
               'patches/pdfcraft.patch', 'patches/deckcraft.patch')
     automation = ('Containerfile', 'bootstrap.py', 'candidate.py', 'ci-build.sh', 'dependency-policy.json',
                   'dnf-check.py', 'github.py', 'gui-check.py', 'model.py', 'notice.py', 'office-app.yml', 'policy.json',
