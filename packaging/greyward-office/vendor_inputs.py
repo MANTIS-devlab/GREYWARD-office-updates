@@ -84,11 +84,15 @@ def prune_unused(tree):
     return result
 
 
-def has_source_collisions(lock_path):
-    """Cargo vendor keys packages by name/version, independent of source."""
+def needs_locked_cache(lock_path):
+    """Use complete Git trees when directory vendoring would lose inputs."""
     seen = {}
     for package in tomllib.loads(lock_path.read_text(encoding='utf-8'))['package']:
         if source := package.get('source'):
+            # The Rust wrapper builds ../../src/harfbuzz-subset.cc and needs
+            # the parent repository's COPYING in the RPM notice inventory.
+            if package['name'] == 'harfbuzz-subset-sys' and source.startswith('git+'):
+                return True
             identity = (package['name'], package['version'])
             if seen.setdefault(identity, source) != source:
                 return True

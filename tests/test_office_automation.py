@@ -384,8 +384,26 @@ class NoticePolicyTests(unittest.TestCase):
 
 
 class VendorInputTests(unittest.TestCase):
+    def test_harfbuzz_requires_complete_tree_and_exact_reviewed_input(self):
+        from vendor_inputs import needs_locked_cache
+        rev = 'f32ed1e548eaa8852bff47e49a90629a013a2faa'
+        source = f'git+https://github.com/storytold/harfbuzz.git?rev={rev}#{rev}'
+        package = dict(name='harfbuzz-subset-sys', version='0.1.0+harfbuzz-15.0.0',
+                       license='MIT AND MIT-Modern-Variant', source=source)
+        with tempfile.TemporaryDirectory() as root:
+            lock = Path(root) / 'Cargo.lock'
+            lock.write_text('[[package]]\n' + ''.join(
+                f'{key} = "{package[key]}"\n' for key in ('name', 'version', 'source')))
+            self.assertTrue(needs_locked_cache(lock))
+        policy = json.loads((AUTOMATION / 'dependency-policy.json').read_text())
+        model.check_dependencies(policy, [package])
+        for key, value in (('source', source[:-1] + '0'), ('source', 'registry'),
+                           ('version', '0.2.0'), ('name', 'other'), ('license', 'MIT-Modern-Variant')):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                model.check_dependencies(policy, [{**package, key: value}])
+
     def test_source_collision_requires_same_name_and_version_from_distinct_sources(self):
-        from vendor_inputs import has_source_collisions
+        from vendor_inputs import needs_locked_cache
         entry = '\n[[package]]\nname = "winprint"\nversion = "{version}"\n'
         git = 'source = "git+https://example.invalid/winprint?rev={rev}#{rev}"\n'
         with tempfile.TemporaryDirectory() as temporary:
@@ -394,10 +412,10 @@ class VendorInputTests(unittest.TestCase):
             for second in (entry.format(version='0.2.1'),
                            entry.format(version='0.2.2') + git.format(rev='b' * 40)):
                 path.write_text(first + second, encoding='utf-8')
-                self.assertFalse(has_source_collisions(path))
+                self.assertFalse(needs_locked_cache(path))
             path.write_text(first + entry.format(version='0.2.1') + git.format(rev='b' * 40),
                             encoding='utf-8')
-            self.assertTrue(has_source_collisions(path))
+            self.assertTrue(needs_locked_cache(path))
 
     def test_cache_seal_keeps_archives_and_git_objects_without_expanded_sources(self):
         from unittest.mock import patch

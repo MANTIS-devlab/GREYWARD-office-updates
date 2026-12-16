@@ -281,6 +281,10 @@ def check_dependencies(policy, records):
             if (re.fullmatch(r'[A-Za-z0-9.+-]+(?: OR [A-Za-z0-9.+-]+)+', expression)
                     and set(expression.split(' OR ')) <= allowed):
                 continue
+        # Compound terms reviewed for a specific Git input are not global SPDX grants.
+        identity = {key: record.get(key) for key in ('name', 'version', 'source', 'license')}
+        if identity in policy.get('reviewedPackages', []):
+            continue
         if expression is None and record.get('source') is None and record.get('name') in policy['unlicensedWorkspace']:
             continue
         raise ValueError(f"New/unknown dependency license requires review: {record.get('name')} ({expression!r})")

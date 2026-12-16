@@ -16,7 +16,7 @@ import tarfile
 
 from automation.model import check_dependencies
 from prepare import prepare, digest
-from vendor_inputs import fetch_offline_cache, has_source_collisions, prune_unused, seal_offline_cache
+from vendor_inputs import fetch_offline_cache, needs_locked_cache, prune_unused, seal_offline_cache
 
 
 from artwork import MIMES
@@ -45,8 +45,8 @@ def build(args):
     env['CARGO_TARGET_DIR'] = str(args.target.resolve())
     cache = None
     vendor = tree / 'greyward-vendor'
-    if has_source_collisions(tree / 'Cargo.lock'):
-        print('Cargo lock contains identical crate names/versions from distinct sources; using the locked offline cache',
+    if needs_locked_cache(tree / 'Cargo.lock'):
+        print('Retaining locked source trees in the offline Cargo cache',
               flush=True)
         cache = fetch_offline_cache(tree, env)
         env['CARGO_HOME'] = str(cache)
@@ -78,6 +78,13 @@ def build(args):
                 target = notices / source.relative_to(tree)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
+    for package in packages:
+        if package['name'] == 'harfbuzz-subset-sys' and (package.get('source') or '').startswith('git+'):
+            upstream = Path(package['manifest_path']).parents[2]
+            if not (upstream / 'src/harfbuzz-subset.cc').is_file():
+                raise ValueError('Missing locked HarfBuzz subsetter sources')
+            if not (notices / upstream.relative_to(tree) / 'COPYING').is_file():
+                raise ValueError('Missing HarfBuzz copyright notice')
     (notices / 'dependencies.json').write_text(json.dumps([
         {k: p.get(k) for k in ('name', 'version', 'source', 'license', 'license_file', 'repository')}
         for p in packages], indent=2) + '\n')

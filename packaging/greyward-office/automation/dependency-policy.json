@@ -1,6 +1,14 @@
 {
   "schema": "greyward.office-dependency-policy/v1",
   "baselineSourceManifestSha256": "19bb08c6ad896690dd195faabd311fdeabefb260bde095ba2f196b3531c18924",
+  "reviewedPackages": [
+    {
+      "name": "harfbuzz-subset-sys",
+      "version": "0.1.0+harfbuzz-15.0.0",
+      "source": "git+https://github.com/storytold/harfbuzz.git?rev=f32ed1e548eaa8852bff47e49a90629a013a2faa#f32ed1e548eaa8852bff47e49a90629a013a2faa",
+      "license": "MIT AND MIT-Modern-Variant"
+    }
+  ],
   "allowedExpressions": [
     "(Apache-2.0 OR MIT) AND BSD-3-Clause",
     "(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0",
