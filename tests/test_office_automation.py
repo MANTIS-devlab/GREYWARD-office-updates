@@ -17,6 +17,39 @@ sys.path.insert(0, str(AUTOMATION))
 import model
 
 
+class WriterIntegrationTests(unittest.TestCase):
+    def test_discovery_cannot_switch_tags_before_resolution(self):
+        import candidate
+        manifest = {'applications': [{'slug': 'writer', 'upstream': 'wordcraft'}]}
+        report = {'applications': [{'application': 'writer', 'tag': 'v1.2.3', 'published_at': 'a'}],
+                  'unavailable': 0}
+        with tempfile.TemporaryDirectory() as t, patch.object(candidate, 'validate_sources', return_value=manifest), \
+                patch.object(candidate, 'discover', return_value=report), patch.object(candidate, 'request_json'), \
+                patch.object(candidate, 'stable_release', return_value={'tag': 'v1.2.4', 'published_at': 'a'}), \
+                patch.object(candidate, 'resolve') as resolve:
+            with self.assertRaisesRegex(ValueError, 'changed during discovery'):
+                candidate.prepare_family(ROOT, Path(t)/'cache', Path(t)/'output')
+            resolve.assert_not_called()
+
+    def test_writer_tracks_system_theme_without_rewriting_preference_tests(self):
+        import seal
+        base = json.loads((AUTOMATION.parent / "source.json").read_text())
+        writer = next(a for a in base["applications"] if a["slug"] == "writer")
+        recipe = seal.reviewed_recipe(writer, "0.21.0")
+        patch = AUTOMATION.parent / recipe["patch"]
+        self.assertEqual(seal.digest(patch), recipe["patchSha256"])
+        text = patch.read_text()
+        changed = [line[1:] for line in text.splitlines()
+                   if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+        self.assertFalse(any("#[default]" in line or "Appearance::" in line for line in changed))
+        self.assertIn("title_bar: Color32::from_rgb(0x0B, 0x0D, 0x10)", text)
+        self.assertIn("crates/ui-egui/src/os_window.rs", recipe["adaptedInputs"])
+        targets = {line.split()[2][2:] for line in text.splitlines() if line.startswith("diff --git ")}
+        self.assertEqual(targets, set(recipe["adaptedInputs"]))
+        self.assertIn("crates/ui-egui/src/theme/legacy.rs", targets)
+        self.assertNotIn("crates/ui-egui/src/theme.rs", targets)
+
+
 class CadenceTests(unittest.TestCase):
     def setUp(self):
         self.policy = json.loads((AUTOMATION / 'policy.json').read_text())
@@ -51,6 +84,25 @@ class CadenceTests(unittest.TestCase):
                 patch.dict(release.os.environ, {'GITHUB_RUN_ID': '123'}):
             self.assertTrue(release.gate(ROOT, api, now)['due'])
             self.assertEqual(release.gate(ROOT, api, now)['reason'], 'retry-backoff')
+        api.commit.assert_called_once()
+
+    def test_only_a_changed_build_input_retries_an_unfinished_cycle(self):
+        import release
+        from unittest.mock import Mock
+        now = self.start + dt.timedelta(hours=1)
+        lock_hash = release.digest(AUTOMATION.parent / 'source.json')
+        self.state.update(lastAttempt=model.timestamp(now), attemptCycle=0,
+                          attemptSourceManifestSha256=lock_hash, attemptRecipeSha256='0' * 64)
+        api = Mock()
+        with patch.object(release, 'load_policy', return_value=self.policy), \
+                patch.object(release, 'load_state', return_value=self.state), \
+                patch.object(release, 'clean', return_value=(self.state, [])), \
+                patch.object(release, 'expire_ci_storage'), patch.object(release, 'check_certificate'), \
+                patch.dict(release.os.environ, {'GITHUB_RUN_ID': '123'}):
+            self.assertTrue(release.gate(ROOT, api, now)['due'])
+            self.assertEqual(release.gate(ROOT, api, now)['reason'], 'retry-backoff')
+            self.state.update(completedCycle=0, attemptRecipeSha256='1' * 64)
+            self.assertEqual(release.gate(ROOT, api, now)['reason'], 'not-due')
         api.commit.assert_called_once()
 
     def test_outage_catches_up_once_without_replaying_old_cycles(self):
@@ -342,7 +394,8 @@ class NoticePolicyTests(unittest.TestCase):
                    'noticeSha256': hashlib.sha256((old / 'NOTICE').read_bytes()).hexdigest(),
                    'fontsCommit': 'pin', 'adaptedInputs': {'src/main.rs': 'unused'}}
             manifest = {'applications': [app], 'rpmRelease': 9, 'fonts': [{'commit': 'pin'}]}
-            release = {'application': 'writer', 'tag': 'v1.1.0', 'version': '1.1.0'}
+            release = {'application': 'writer', 'tag': 'v1.1.0', 'version': '1.1.0',
+                       'published_at': '2026-01-02T03:04:05+00:00'}
             with ExitStack() as stack:
                 overrides = {'validate_sources': manifest,
                              'discover': {'unavailable': False, 'applications': [release]},

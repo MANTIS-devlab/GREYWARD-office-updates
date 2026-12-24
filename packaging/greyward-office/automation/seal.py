@@ -26,8 +26,11 @@ def reviewed_recipe(app, version):
             and app['patchSha256'] == '4f79e765a40f7ba297b4394351ba9c7313239486a25cfb487272d73b086b1068'
             and version != app['version'] and tuple(map(int, version.split('.'))) >= (0, 21, 0)):
         return dict(app, patch='patches/wordcraft-desktop.patch',
-                    patchSha256='02d902e5cf042afec5efb26604e983dfd76f841ab11dce16d9a43cfb5e9ce5e1',
-                    adaptedInputs={**app['adaptedInputs'], 'crates/ui-egui/src/os_window.rs': None})
+                    patchSha256='6a515fb77802c509047b22feeb8ca02cf96abedf14a50c64a0a529187babfeb8',
+                    adaptedInputs={**{k: v for k, v in app['adaptedInputs'].items()
+                                      if k != 'crates/ui-egui/src/theme.rs'},
+                                   'crates/ui-egui/src/theme/legacy.rs': None,
+                                   'crates/ui-egui/src/os_window.rs': None})
     return app
 
 

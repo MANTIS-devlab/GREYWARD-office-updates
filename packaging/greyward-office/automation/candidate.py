@@ -242,6 +242,8 @@ def prepare_family(repo, cache, output, bootstrap=False, generation=None):
         release = next(r for r in report['applications'] if r['application'] == app['slug'])
         # Check published tag immutability even when no version changed.
         value = stable_release(request_json(app['upstream'], 'releases/tags/' + release['tag']), app['upstream'])
+        if value['tag'] != release['tag'] or value['published_at'] != release['published_at']:
+            raise ValueError('Official release changed during discovery: ' + app['slug'])
         commit = resolve(app['upstream'], release['tag'])
         if value['version'] == app['version']:
             if commit != app['commit']:

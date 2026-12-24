@@ -163,38 +163,10 @@ diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
      for hook in [false, true] {
          let calls = std::rc::Rc::new(std::cell::Cell::new(0));
          let mut a = app();
-@@ -5325,7 +5325,7 @@ [greyward-presentation]
- #[test]
- fn interface_theme_migrates_and_survives_a_restart() {
-     use theme::Appearance;
--    for (saved, want) in [(r#"{"dark": false}"#, Appearance::Light), (r#"{"dark": true}"#, Appearance::Dark), ("{}", Appearance::System)] {
-+    for (saved, want) in [(r#"{"dark": false}"#, Appearance::Light), (r#"{"dark": true}"#, Appearance::Dark), ("{}", Appearance::Dark)] {
-         let mut a = app();
-         a.apply_prefs(serde_json::from_str(saved).unwrap());
-         assert_eq!(a.ui.theme, want, "{saved}");
-@@ -5339,7 +5339,7 @@ [greyward-presentation]
-     assert_eq!(b.ui.theme, Appearance::System);
-     // An unknown saved value keeps the rest of the preferences.
-     let odd: UiState = serde_json::from_str(r#"{"theme": "sepia", "tab": "Insert"}"#).unwrap();
--    assert_eq!((odd.theme, odd.tab.as_str()), (Appearance::System, "Insert"));
-+    assert_eq!((odd.theme, odd.tab.as_str()), (Appearance::Dark, "Insert"));
- }
- 
- /// #1861: the registered Interface Theme command drives the same setting as Options:
-diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
---- a/crates/ui-egui/src/theme.rs
-+++ b/crates/ui-egui/src/theme.rs
-@@ -15,8 +15,8 @@ [greyward-presentation]
- #[serde(from = "String", into = "String")]
- pub enum Appearance {
-     Light,
-+    #[default]
-     Dark,
--    #[default]
-     System,
- }
- 
-@@ -369,33 +369,33 @@ [greyward-presentation]
+diff --git a/crates/ui-egui/src/theme/legacy.rs b/crates/ui-egui/src/theme/legacy.rs
+--- a/crates/ui-egui/src/theme/legacy.rs
++++ b/crates/ui-egui/src/theme/legacy.rs
+@@ -411,33 +411,33 @@ [greyward-presentation]
      pub fn dark() -> Self {
          Tokens {
              dark: true,

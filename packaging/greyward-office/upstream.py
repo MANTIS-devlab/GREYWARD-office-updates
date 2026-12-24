@@ -16,7 +16,7 @@ TAG = re.compile(r'v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8}
 
 
 def request_json(repository, suffix):
-    if repository not in REPOSITORIES or not re.fullmatch(r'releases(?:\?per_page=20|/tags/v[0-9.]+)', suffix):
+    if repository not in REPOSITORIES or not re.fullmatch(r'releases(?:\?per_page=5&page=[1-4]|/latest|/tags/v[0-9.]+)', suffix):
         raise ValueError('Unapproved ArtCraft release endpoint')
     url = f'https://api.github.com/repos/storytold/{repository}/{suffix}'
     headers = {
@@ -69,12 +69,21 @@ def stable_release(value, repository, now=None):
     return {'tag': tag, 'version': tag[1:], 'published_at': published.isoformat(), 'url': expected}
 
 
+def recent_entries(repository, fetch):
+    # Nightlies have large asset inventories. Retain the 20-entry semantic
+    # comparison without ever raising the per-response byte limit.
+    for page in range(1, 5):
+        values = fetch(repository, f'releases?per_page=5&page={page}')
+        if not isinstance(values, list) or len(values) > 5:
+            raise ValueError('Invalid release listing')
+        yield from values
+        if len(values) < 5:
+            break
+
+
 def latest_release(repository, fetch=request_json, now=None):
-    values = fetch(repository, 'releases?per_page=20')
-    if not isinstance(values, list) or len(values) > 20:
-        raise ValueError('Invalid release listing')
     releases = []
-    for value in values:
+    for value in recent_entries(repository, fetch):
         if not isinstance(value, dict):
             raise ValueError('Invalid entry in the official release listing')
         # Preview and non-app tags are legitimate. A malformed published stable
@@ -85,7 +94,9 @@ def latest_release(repository, fetch=request_json, now=None):
             continue
         releases.append(stable_release(value, repository, now))
     if not releases:
-        raise ValueError('No verified published stable release in the bounded listing')
+        # A month of nightlies can bury the stable tag. Verify GitHub's
+        # designated stable release under exactly the same provenance rules.
+        return stable_release(fetch(repository, 'releases/latest'), repository, now)
     return max(releases, key=lambda item: tuple(map(int, item['version'].split('.'))))
 
 

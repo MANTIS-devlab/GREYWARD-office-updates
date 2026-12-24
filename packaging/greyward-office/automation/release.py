@@ -14,7 +14,7 @@ import tempfile
 
 from github import GitHub, REPOSITORY
 from model import UTC, TAG, SLUGS, LOG_RETENTION_DAYS, active, cleanup_plan, decision, instant, promote, timestamp, validate_policy, validate_state
-from seal import digest, seal, validate_candidate, verify_family
+from seal import digest, recipe_files, seal, validate_candidate, verify_family
 
 HERE = Path(__file__).resolve().parent
 STATE = 'state/office.json'
@@ -123,6 +123,17 @@ def clean(api, policy, state, now, apply=False, recover_failed=False):
     return state, plan
 
 
+def recipe_fingerprint(repo):
+    """Fingerprint reviewed build inputs, never the moving channel or Git tip."""
+    fingerprint = hashlib.sha256()
+    for path in recipe_files(repo):
+        relative = path.relative_to(repo)
+        if relative.parts[0] == 'tests' or path.suffix == '.md' or path.name in ('LICENSE', 'source.json'):
+            continue
+        fingerprint.update(relative.as_posix().encode() + b'\0' + bytes.fromhex(digest(path)))
+    return fingerprint.hexdigest()
+
+
 def gate(repo, api, now, force=False, pilot=False):
     policy = load_policy(repo); state = load_state(api)
     if not pilot and policy['enabled']:
@@ -132,9 +143,12 @@ def gate(repo, api, now, force=False, pilot=False):
     lock_path = repo / 'packaging/greyward-office/source.json'
     lock_hash = digest(lock_path)
     bootstrap = state['current'] is None or lock_hash != state.get('sourceManifestSha256')
-    # A repaired recipe should get one immediate attempt. Claims and metadata
-    # commits change the Git tip without changing this locked input.
-    retry_new_recipe = bootstrap and lock_hash != state.get('attemptSourceManifestSha256')
+    # New reviewed build inputs can fix a failed cycle without changing
+    # published pins. A successful cycle still observes the six-day cadence.
+    recipe_hash = recipe_fingerprint(repo)
+    unfinished = state.get('attemptCycle', -1) > state['completedCycle']
+    retry_new_recipe = ((bootstrap and lock_hash != state.get('attemptSourceManifestSha256'))
+                        or (unfinished and recipe_hash != state.get('attemptRecipeSha256')))
     effective = dict(policy, enabled=True) if pilot else policy
     result = decision(effective, state, now, force or retry_new_recipe)
     result['verify'] = result['reason'] == 'channel-unverified' and not pilot
@@ -148,6 +162,7 @@ def gate(repo, api, now, force=False, pilot=False):
         state['nextGeneration'] = result['generation'] + 1
         state['attemptRun'] = os.environ['GITHUB_RUN_ID']
         state['attemptSourceManifestSha256'] = lock_hash
+        state['attemptRecipeSha256'] = recipe_hash
         state['attemptCycle'] = result['cycle']
         state['reservedGeneration'] = result['generation']
         api.commit({STATE: encode(state)}, 'Claim six-day Office verification cycle')

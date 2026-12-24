@@ -286,7 +286,7 @@
   "integrationSources": {
     "packaging/greyward-office/prepare.py": "bda455192df5c15fb3c33289e50e97c4eeaceb597db7a0bce608e770e78f30f3",
     "packaging/greyward-office/build.py": "34dfc581dc3e785368305dac0878f5b730f7a966c20fcd75c64a2d171893764e",
-    "packaging/greyward-office/office.spec.in": "22a4a517879073a202d34ebc4bad2967ecf76427cf4eb532588810c9b5b601d0",
+    "packaging/greyward-office/office.spec.in": "76ccac9ec75bb3f0f00b9b7adaa9ad26e810cff3e7c17d9277f124b4d6ead0cc",
     "packaging/greyward-office/licenses/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
     "packaging/greyward-office/artwork.py": "3a27ac82f6901f66671d51559a4db75f2fb0814488cbfb6d49fb8162e2fded05",
     "packaging/greyward-office/verify-inputs.py": "130836be977dfbf9b7d819aa2692a3ad2322d1c944b385c723bb15ef68595c75",
@@ -296,7 +296,7 @@
     "packaging/greyward-office/automation/model.py": "9cd44d706706b46f05c543a72c0785ec1da40e26383bb25b4cee4365da4b3beb",
     "packaging/greyward-office/automation/Containerfile": "56e73851225cf33022b0fce4f6292f340b7b96f4cbee4395f32a32d62334626e",
     "packaging/greyward-office/automation/dependency-policy.json": "e4e996fa222987909fc87c8b292fca45570a2b6d7f76ea4a2f01b2b4b44c3659",
-    "packaging/greyward-office/upstream.py": "46b7f19adf4c9db9a0de1b845fb9f1b022c3f5c3f171d8bf570f66e4aab8bbfc",
+    "packaging/greyward-office/upstream.py": "03bf3cf622b3fa4d6f8042a05e1e172f076cf56b51454a682601436884d83b5b",
     "packaging/greyward-office/automation/workflow.yml": "d93ac7ea8ba10cc8456b071785442b123a6371f4c33f893dd655e7c36bfd2cae"
   }
 }

@@ -8,7 +8,11 @@ GREYWARD branding does not make these official ArtCraft builds. Original
 licenses, attribution and corresponding sources accompany each generation.
 
 The hourly workflow checks whether the six-day cycle is due. Failed attempts
-retry after 24 hours, and a repaired source lock can retry on the next run.
+retry after 24 hours. A repaired source lock or build recipe can retry a
+failed cycle once on the next run. Discovery checks up to 20 releases in
+small pages and verifies the official latest stable release when nightlies
+fill the listing. Writer follows the system theme unless the user chooses
+a different one.
 Manual pilots build and test only. The signed channel remains on the last
 generation that passed native DNF verification.
 

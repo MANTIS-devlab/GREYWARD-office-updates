@@ -21,11 +21,11 @@ class StableOfficeReleases(unittest.TestCase):
     def test_scoped_api_token_is_not_forwarded_on_redirect(self):
         response = MagicMock()
         response.__enter__.return_value = response
-        response.geturl.return_value = 'https://api.github.com/repos/storytold/wordcraft/releases?per_page=20'
+        response.geturl.return_value = 'https://api.github.com/repos/storytold/wordcraft/releases?per_page=5&page=1'
         response.read.return_value = b'[]'
         with patch.dict(upstream.os.environ, {'OFFICE_RELEASE_READ_TOKEN': 'test-token'}), \
                 patch.object(upstream.urllib.request, 'urlopen', return_value=response) as open_url:
-            self.assertEqual(upstream.request_json('wordcraft', 'releases?per_page=20'), [])
+            self.assertEqual(upstream.request_json('wordcraft', 'releases?per_page=5&page=1'), [])
             request = open_url.call_args.args[0]
             self.assertEqual(request.unredirected_hdrs.get('Authorization'), 'Bearer test-token')
             self.assertNotIn('Authorization', request.headers)
@@ -34,6 +34,37 @@ class StableOfficeReleases(unittest.TestCase):
         values = [release('0.9.9'), release('0.12.0', prerelease=True), release('0.11.0'), release('0.10.9')]
         actual = upstream.latest_release('wordcraft', lambda *_: values, NOW)
         self.assertEqual(actual['version'], '0.11.0')
+
+    def test_nightlies_never_hide_the_designated_stable_release(self):
+        calls = []
+        def fetch(repo, suffix):
+            calls.append(suffix)
+            if suffix == 'releases/latest':
+                return release('0.22.0')
+            return [release(prerelease=True)] * 5
+        self.assertEqual(upstream.latest_release('wordcraft', fetch, NOW)['version'], '0.22.0')
+        self.assertEqual(calls, [f'releases?per_page=5&page={i}' for i in range(1, 5)] + ['releases/latest'])
+
+    def test_fallback_refuses_invalid_release_and_bounded_pages_fail_closed(self):
+        for invalid in [release(prerelease=True), release(html_url='https://example.invalid/'), release(draft=True)]:
+            with self.assertRaises(ValueError):
+                upstream.latest_release('wordcraft', lambda _, path: invalid if path == 'releases/latest' else [], NOW)
+        with self.assertRaises(ValueError):
+            upstream.latest_release('wordcraft', lambda *_: [release()] * 6, NOW)
+        with self.assertRaises(ValueError):
+            upstream.request_json('wordcraft', 'releases?per_page=5&page=5')
+
+    def test_secondary_pages_can_contain_higher_stable_versions(self):
+        pages = iter([[release('0.11.0')] * 5, [release('0.20.0')]])
+        self.assertEqual(upstream.latest_release('wordcraft', lambda *_: next(pages), NOW)['version'], '0.20.0')
+
+    def test_incomplete_listing_never_becomes_current(self):
+        def fetch(_, suffix):
+            if suffix.endswith('page=1'):
+                return [release()] * 5
+            raise OSError('timeout')
+        with self.assertRaises(OSError):
+            upstream.latest_release('wordcraft', fetch, NOW)
 
     def test_unknown_ownership_and_unpublished_or_future_entries_are_rejected(self):
         for change in ({'draft': True}, {'prerelease': True}, {'tag_name': 'v0.12.0-beta'},

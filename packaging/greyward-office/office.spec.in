@@ -117,7 +117,15 @@ if test -d "$PWD/greyward-language"; then
 fi
 export @envPrefix@_BUILD_SHA='@commit@'
 if test '@upstream@' = wordcraft; then
-  %{cargo} test --release --locked --offline -p wordcraft-ui-egui interface_theme
+  # Cargo exits successfully even if a renamed test filter matched nothing.
+  report="$(mktemp)"
+  trap 'rm -f "$report"' EXIT
+  if ! %{cargo} test --release --locked --offline -p wordcraft-ui-egui interface_theme > "$report"; then
+    cat "$report"
+    exit 1
+  fi
+  cat "$report"
+  grep -Eq '^test result: ok\. [1-9][0-9]* passed;' "$report" || exit 1
 fi
 # RPM's normal post-install processing runs before this receipt is sealed.
 python3 - '%{buildroot}' '@slug@' <<'RECEIPT'
