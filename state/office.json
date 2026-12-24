@@ -3,9 +3,9 @@
   "attemptRecipeSha256": "090de2dc58babecd1869c62c8b6ec8c27f8429e9f8cd08e186b1f576cc6133a4",
   "attemptRun": "51553407214",
   "attemptSourceManifestSha256": "37bb4f8e87bb738437e7556df9073e4050f56f9cebbc5128a2d32c640504c72b",
-  "channelVerified": "office-f44-x86_64-g41",
-  "completedCycle": 6,
-  "current": "office-f44-x86_64-g41",
+  "channelVerified": null,
+  "completedCycle": 9,
+  "current": "office-f44-x86_64-g57",
   "epoch": "2026-10-27T21:08:51Z",
   "generations": [
     {
@@ -14,7 +14,8 @@
       "publishedAt": "2026-11-06T01:59:45Z",
       "releaseId": 435956383,
       "tag": "office-f44-x86_64-g16",
-      "tagCommit": "502885831a00b62f60c954a1b82b83e8f75277c6"
+      "tagCommit": "502885831a00b62f60c954a1b82b83e8f75277c6",
+      "withdrawnAt": "2026-12-24T12:18:33Z"
     },
     {
       "generation": 40,
@@ -31,19 +32,22 @@
       "releaseId": 468308323,
       "tag": "office-f44-x86_64-g41",
       "tagCommit": "de5fdc46a1f85812756f40ef637e445c7407a500"
+    },
+    {
+      "generation": 57,
+      "inventorySha256": "296978374e4f92f77cd44929ea285d1804874f4feb4e4d0aa8c30e0bdbd431da",
+      "publishedAt": "2026-12-24T12:18:33Z",
+      "releaseId": 495970387,
+      "tag": "office-f44-x86_64-g57",
+      "tagCommit": "73c7b79fc5d74288c0cba3e4193c1349af404f92"
     }
   ],
   "lastAttempt": "2026-12-24T09:15:08Z",
-  "lastVerifiedAt": "2026-12-03T21:46:24Z",
-  "metadataCommit": "1db5c3773198d230ccdaf739de41bab1864df957",
+  "lastVerifiedAt": "2026-12-24T12:18:33Z",
+  "metadataCommit": "7a7bcb7d224bb514daad2d7a0d428d8a0635e832",
   "nextGeneration": 58,
-  "pending": {
-    "createdAt": "2026-12-24T10:41:15Z",
-    "releaseId": 495970387,
-    "tag": "office-f44-x86_64-g57",
-    "tagCommit": "73c7b79fc5d74288c0cba3e4193c1349af404f92"
-  },
+  "pending": null,
   "reservedGeneration": 57,
   "schema": "greyward.office-automation-state/v1",
-  "sourceManifestSha256": "cce7f316f3359bb1ce4e0303dfc01f6ec38c0070f8cb32b10b90d6ccf13f8bd7"
+  "sourceManifestSha256": "99066d033bacd4392facd7998c55a48d8ec3d136c99ca98e481ba060f5526fc1"
 }
