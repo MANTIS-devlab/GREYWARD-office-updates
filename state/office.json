@@ -3,7 +3,7 @@
   "attemptRecipeSha256": "090de2dc58babecd1869c62c8b6ec8c27f8429e9f8cd08e186b1f576cc6133a4",
   "attemptRun": "51553407214",
   "attemptSourceManifestSha256": "37bb4f8e87bb738437e7556df9073e4050f56f9cebbc5128a2d32c640504c72b",
-  "channelVerified": null,
+  "channelVerified": "office-f44-x86_64-g57",
   "completedCycle": 9,
   "current": "office-f44-x86_64-g57",
   "epoch": "2026-10-27T21:08:51Z",
