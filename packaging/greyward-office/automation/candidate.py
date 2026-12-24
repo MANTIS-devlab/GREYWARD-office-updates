@@ -18,7 +18,7 @@ from pathlib import PurePosixPath
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prepare import digest, extract, verified_file
 from upstream import discover, request_json, stable_release
-from automation.model import exact_adaptations
+from automation.model import SLUGS, exact_adaptations
 from seal import reviewed_recipe
 from notice import review_notice
 from resource_inputs import declared_fonts, declared_language, validate_record, validate_fonts
@@ -223,6 +223,13 @@ def refresh_data(app, manifest, tree, cache, scratch):
         raise ValueError('Upstream removed its language-data declaration; review required')
 
 
+def build_order(changed):
+    """Fail early on new inputs while keeping the complete serial family."""
+    if len(set(changed)) != len(changed) or not set(changed) <= set(SLUGS):
+        raise ValueError('Invalid Office change list')
+    return sorted(SLUGS, key=lambda slug: slug not in changed)
+
+
 def prepare_family(repo, cache, output, bootstrap=False, generation=None):
     manifest = validate_sources(repo)
     report = discover(manifest)
@@ -298,7 +305,7 @@ def prepare_family(repo, cache, output, bootstrap=False, generation=None):
     used_fonts = {app['fontsCommit'] for app in result['applications']}
     result['fonts'] = [r for r in result['fonts'] if r['commit'] in used_fonts]
     (output / 'source.json').write_text(json.dumps(result, indent=2) + '\n')
-    decision = {'build': bool(changed) or bootstrap, 'changed': changed,
+    decision = {'build': bool(changed) or bootstrap, 'changed': changed, 'order': build_order(changed),
                 'generation': result['rpmRelease'], 'noticeUpdates': notice_updates,
                 'skippedPresentation': skipped_presentation}
     (output / 'decision.json').write_text(json.dumps(decision, indent=2) + '\n')

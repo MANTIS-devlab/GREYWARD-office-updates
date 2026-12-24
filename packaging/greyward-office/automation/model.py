@@ -271,15 +271,18 @@ def check_dependencies(policy, records):
     if policy.get('schema') != 'greyward.office-dependency-policy/v1' or not isinstance(records, list) or not records:
         raise ValueError('Dependency license inventory unavailable')
     allowed = set(policy['allowedExpressions'])
+    unknown = []
     for record in records:
         expression = record.get('license')
         if isinstance(expression, str):
             if expression in allowed:
                 continue
-            # A new OR of individually reviewed SPDX identifiers adds no terms.
-            # Require review for unknown identifiers, exceptions or new ANDs.
-            if (re.fullmatch(r'[A-Za-z0-9.+-]+(?: OR [A-Za-z0-9.+-]+)+', expression)
-                    and set(expression.split(' OR ')) <= allowed):
+            # Accept a choice only when each entire alternative has already
+            # been reviewed. A WITH exception is inseparable from its license.
+            alternatives = expression.split(' OR ')
+            if len(alternatives) > 1 and all(
+                    term in allowed and re.fullmatch(r'[A-Za-z0-9.+-]+(?: WITH [A-Za-z0-9.+-]+)?', term)
+                    for term in alternatives):
                 continue
         # Compound terms reviewed for a specific Git input are not global SPDX grants.
         identity = {key: record.get(key) for key in ('name', 'version', 'source', 'license')}
@@ -287,4 +290,7 @@ def check_dependencies(policy, records):
             continue
         if expression is None and record.get('source') is None and record.get('name') in policy['unlicensedWorkspace']:
             continue
-        raise ValueError(f"New/unknown dependency license requires review: {record.get('name')} ({expression!r})")
+        unknown.append(f"{record.get('name')!r} ({expression!r})")
+    if unknown:
+        raise ValueError(f"New/unknown dependency license requires review ({len(unknown)}): "
+                         + '; '.join(item[:240] for item in unknown[:20]))

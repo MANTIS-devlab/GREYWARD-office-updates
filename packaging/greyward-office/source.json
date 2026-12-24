@@ -293,10 +293,10 @@
     "packaging/greyward-office/render-icons.py": "c9d80f131e14393a67a34e9c16b089b7e28a87658c8b27b4a465da30d190a7b7",
     "packaging/greyward-office/resource_inputs.py": "8b7eb9e2073ab97f982ff44fafdc24065169a622b0a7f5e60ac2bbb82f2af73a",
     "packaging/greyward-office/vendor_inputs.py": "2f29b57f7eada7519fbb98b1442204e5535c6212791fa6fe7f270286800e5c82",
-    "packaging/greyward-office/automation/model.py": "9cd44d706706b46f05c543a72c0785ec1da40e26383bb25b4cee4365da4b3beb",
+    "packaging/greyward-office/automation/model.py": "e475ebb63ba0975a521fa0e7df07129f756775a60fed783a4231f30c065f45f4",
     "packaging/greyward-office/automation/Containerfile": "56e73851225cf33022b0fce4f6292f340b7b96f4cbee4395f32a32d62334626e",
     "packaging/greyward-office/automation/dependency-policy.json": "e4e996fa222987909fc87c8b292fca45570a2b6d7f76ea4a2f01b2b4b44c3659",
     "packaging/greyward-office/upstream.py": "03bf3cf622b3fa4d6f8042a05e1e172f076cf56b51454a682601436884d83b5b",
-    "packaging/greyward-office/automation/workflow.yml": "d93ac7ea8ba10cc8456b071785442b123a6371f4c33f893dd655e7c36bfd2cae"
+    "packaging/greyward-office/automation/workflow.yml": "6132b6840d5e7981711077ee30233175da1a860f71f7ebf5a54568e7fc6a5e3c"
   }
 }

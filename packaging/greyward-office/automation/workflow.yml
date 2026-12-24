@@ -50,6 +50,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       build: ${{ steps.candidate.outputs.build }}
+      order: ${{ steps.candidate.outputs.order }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -67,7 +68,9 @@ jobs:
           python3 - <<'PY'
           import json, os
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write('build=' + json.dumps(json.load(open('candidate/decision.json'))['build']) + '\n')
+              decision = json.load(open('candidate/decision.json'))
+              for field in ('build', 'order'):
+                  out.write(field + '=' + json.dumps(decision[field]) + '\n')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -82,7 +85,7 @@ jobs:
       max-parallel: 1
       fail-fast: true
       matrix:
-        slug: [pdf, slides, writer, sheets]
+        slug: ${{ fromJSON(needs.candidate.outputs.order) }}
     uses: ./.github/workflows/office-app.yml
     permissions:
       contents: write

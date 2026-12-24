@@ -22,6 +22,12 @@ fourth generation can remain for 48 hours during safe expiry. The next check
 can clear a private draft once GitHub confirms its owning run failed.
 Other interrupted drafts retain the existing 48-hour expiry.
 
+Updated applications build first so a new compatibility issue surfaces
+before the unchanged siblings are rebuilt. Each generation still requires
+all four applications. License checks accept new OR combinations of
+previously reviewed alternatives. A license with an exception must be
+approved as a pair. Unknown terms still stop the entire release.
+
 Builds have no signing or publication credentials. A separate transfer job
 moves one application at a time into a private draft and removes the Actions
 artifact. Each transfer has a 450 MiB limit within the 500 MiB free storage

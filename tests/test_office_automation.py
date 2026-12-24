@@ -659,6 +659,37 @@ class SealingTests(unittest.TestCase):
         app['languageData']['sha256'] = '0' * 64
         with self.assertRaisesRegex(ValueError, 'immutable language'): self.validate(self.base, candidate)
 
+    def test_license_exception_must_be_reviewed_as_a_whole(self):
+        policy = json.loads((AUTOMATION / 'dependency-policy.json').read_text())
+        allow = 'Apache-2.0 WITH LLVM-exception'
+        expression = 'CC0-1.0 OR Apache-2.0 OR ' + allow
+        model.check_dependencies(policy, [{'name': 'blake3', 'license': expression}])
+        for bad in ['MIT WITH LLVM-exception', 'Apache-2.0 WITH Unreviewed',
+                    'Apache-2.0 AND MIT', 'Unknown-License', '', 'Apache-2.0 WITH']:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                model.check_dependencies(policy, [{'name': 'new', 'license': 'CC0-1.0 OR ' + bad}])
+        policy['allowedExpressions'].remove(allow)
+        with self.assertRaisesRegex(ValueError, 'blake3.*another'):
+            model.check_dependencies(policy, [{'name': 'blake3', 'license': expression},
+                                              {'name': 'another', 'license': 'Unknown'}])
+
+    def test_only_reviewed_slugs_are_scheduled_and_changed_apps_run_first(self):
+        from candidate import build_order
+        from itertools import combinations
+        for size in range(len(model.SLUGS) + 1):
+            for changed in combinations(model.SLUGS, size):
+                ordered = build_order(changed)
+                self.assertCountEqual(ordered, model.SLUGS)
+                self.assertEqual(ordered[:size], list(changed))
+        for bad in [['writer', 'writer'], ['other']]:
+            with self.assertRaises(ValueError):
+                build_order(bad)
+        workflow = (AUTOMATION / 'workflow.yml').read_bytes()
+        self.assertIn(b'fromJSON(needs.candidate.outputs.order)', workflow)
+        live = ROOT / '.github/workflows/office.yml'
+        if live.exists():
+            self.assertEqual(live.read_bytes(), workflow)
+
     def test_unknown_or_missing_dependency_license_requires_review(self):
         from seal import check_dependencies
         policy=json.loads((AUTOMATION/'dependency-policy.json').read_text())
