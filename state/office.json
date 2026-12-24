@@ -1,8 +1,8 @@
 {
   "attemptCycle": 9,
-  "attemptRecipeSha256": "30734f414e3a0eb4a1f293845d85f9c07ba70fe93f4dbcad20902be3e97515d0",
-  "attemptRun": "51541318601",
-  "attemptSourceManifestSha256": "0c223524fb424f3fcfdd7caa110dc2adf8125397e8e38dfe2c7debb130bf8d38",
+  "attemptRecipeSha256": "090de2dc58babecd1869c62c8b6ec8c27f8429e9f8cd08e186b1f576cc6133a4",
+  "attemptRun": "51553407214",
+  "attemptSourceManifestSha256": "37bb4f8e87bb738437e7556df9073e4050f56f9cebbc5128a2d32c640504c72b",
   "channelVerified": "office-f44-x86_64-g41",
   "completedCycle": 6,
   "current": "office-f44-x86_64-g41",
@@ -33,12 +33,12 @@
       "tagCommit": "de5fdc46a1f85812756f40ef637e445c7407a500"
     }
   ],
-  "lastAttempt": "2026-12-24T08:01:45Z",
+  "lastAttempt": "2026-12-24T09:15:08Z",
   "lastVerifiedAt": "2026-12-03T21:46:24Z",
   "metadataCommit": "1db5c3773198d230ccdaf739de41bab1864df957",
-  "nextGeneration": 57,
+  "nextGeneration": 58,
   "pending": null,
-  "reservedGeneration": 56,
+  "reservedGeneration": 57,
   "schema": "greyward.office-automation-state/v1",
   "sourceManifestSha256": "cce7f316f3359bb1ce4e0303dfc01f6ec38c0070f8cb32b10b90d6ccf13f8bd7"
 }
