@@ -1,8 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
- <title>GREYWARD Sheets application</title>
- <defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2A3C34"/><stop offset="1" stop-color="#0B0D10"/></linearGradient><linearGradient id="accent" x2="1" y2="1"><stop stop-color="#B0DDC5"/><stop offset="1" stop-color="#579A79"/></linearGradient><linearGradient id="edge" x2="1" y2="1"><stop stop-color="#AFBEC9"/><stop offset="1" stop-color="#465E53"/></linearGradient></defs>
- <rect x="12" y="12" width="104" height="104" rx="25" fill="url(#body)" stroke="url(#edge)" stroke-width="2"/>
- <rect x="19" y="19" width="90" height="90" rx="19" fill="none" stroke="#70B395" stroke-opacity=".22"/>
- <rect x="32" y="34" width="64" height="54" rx="7" fill="url(#accent)"/><path d="M32 51h64M32 69h64M53 51v37M75 51v37" stroke="#15251F" stroke-width="4"/>
- <path d="M48 100h32" stroke="#70B395" stroke-width="3" stroke-linecap="round"/>
+  <title>GREYWARD Sheets application</title>
+  <defs>
+    <linearGradient id="stock" x2=".6" y2="1">
+      <stop stop-color="#B0DDC5"/><stop offset=".46" stop-color="#70B395"/><stop offset="1" stop-color="#579A79"/>
+    </linearGradient>
+    <linearGradient id="graphite" x2=".38" y2="1">
+      <stop stop-color="#2A3C34"/><stop offset="1" stop-color="#0B0D10"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".35" y2="1">
+      <stop stop-color="#B0DDC5"/><stop offset="1" stop-color="#70B395"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".3" y2="1">
+      <stop stop-color="#B0DDC5"/><stop offset="1" stop-color="#465E53"/>
+    </linearGradient>
+  </defs>
+  <rect x="34" y="12" width="85" height="104" rx="6" fill="url(#stock)"/>
+  <path d="M36 40h82v31H36z" fill="#2A5949" opacity=".35"/>
+  <path d="M36 71h82v29H36z" fill="#16392B" opacity=".42"/>
+  <path d="M75 13v102M36 40h82M36 71h82M36 100h82" fill="none" stroke="#1A4434" stroke-width="3" opacity=".65"/>
+  <path d="M40 13h73q5 0 5 5" fill="none" stroke="#fff" opacity=".44" stroke-width="2"/>
+  <rect x="34" y="27" width="56" height="82" rx="5" fill="#080C12" opacity=".24"/>
+  <rect x="7" y="25" width="80" height="80" rx="6" fill="url(#graphite)" stroke="url(#edge)" stroke-width="1.5"/>
+  <path d="M24 42h46q4 0 4 4v38q0 4-4 4H24q-4 0-4-4V46q0-4 4-4Z" fill="url(#ink)"/>
+  <path d="M19 56h56M19 72h56M38 56v33M56 56v33" stroke="#15251F" stroke-width="4"/>
 </svg>

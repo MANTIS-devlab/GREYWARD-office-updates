@@ -1,0 +1,143 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "greyward.office",
+  "name": "GREYWARD Graphite",
+  "version": 1,
+  "variants": "both",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#7fa7c5",
+    "neutral": "#24282e",
+    "status": {
+      "bad": "#c8626b",
+      "good": "#509978",
+      "info": "#658fae",
+      "warn": "#c29041"
+    }
+  },
+  "light": {
+    "surface.background": "#eff3f6",
+    "surface.panel": "#f7f9fb",
+    "surface.raised": "#ffffff",
+    "surface.chrome": "#e8eef2",
+    "surface.sunken": "#e5ecf1",
+    "surface.canvas": "#dde6ec",
+    "text.normal": "#1d2d38",
+    "text.muted": "#445b69",
+    "text.faint": "#48616f",
+    "text.on_selected": "#1d2d38",
+    "text.on_accent": "#ffffff",
+    "text.on_strong": "#f5f8fa",
+    "line.border": "#b9c8d2",
+    "line.divider": "#ccd7df",
+    "line.focus": "#2f5c70",
+    "state.selected": "#cddce5",
+    "state.selected_hover": "#bfcedb",
+    "state.hover": "#dde6ec",
+    "state.pressed": "#cedbe4",
+    "accent.strong": "#2c4050",
+    "accent.strong_hover": "#344e61",
+    "accent.strong_pressed": "#233542",
+    "line.control_edge": "#647b8a"
+  },
+  "dark": {
+    "surface.background": "#191c20",
+    "surface.panel": "#202329",
+    "surface.raised": "#24282e",
+    "surface.chrome": "#202329",
+    "surface.sunken": "#14171b",
+    "surface.canvas": "#191c20",
+    "text.normal": "#eef1f4",
+    "text.muted": "#c3cdd6",
+    "text.faint": "#abb6c1",
+    "text.on_selected": "#f4f7f9",
+    "text.on_accent": "#14212a",
+    "text.on_strong": "#eef1f4",
+    "line.border": "#3a4047",
+    "line.divider": "#333a42",
+    "line.focus": "#b9d2e5",
+    "state.selected": "#35414c",
+    "state.selected_hover": "#414e5b",
+    "state.hover": "#2b3139",
+    "state.pressed": "#323c46",
+    "accent.strong": "#253340",
+    "accent.strong_hover": "#344758",
+    "accent.strong_pressed": "#1d2a35",
+    "line.control_edge": "#83939f"
+  },
+  "apps": {
+    "wordcraft": {
+      "light": {
+        "accent.solid": "#345f7c",
+        "accent.hover": "#2b526d",
+        "accent.pressed": "#213f55",
+        "accent.soft": "#dfebf4",
+        "accent.text": "#345f7c",
+        "accent.on_soft": "#345f7c"
+      },
+      "dark": {
+        "accent.solid": "#aacbe4",
+        "accent.hover": "#bfdbf1",
+        "accent.pressed": "#90b3cc",
+        "accent.soft": "#2b3c4b",
+        "accent.text": "#aacbe4",
+        "accent.on_soft": "#aacbe4"
+      }
+    },
+    "gridcraft": {
+      "light": {
+        "accent.solid": "#2e6652",
+        "accent.hover": "#225541",
+        "accent.pressed": "#1b4636",
+        "accent.soft": "#dceee6",
+        "accent.text": "#2e6652",
+        "accent.on_soft": "#2e6652"
+      },
+      "dark": {
+        "accent.solid": "#98c9b0",
+        "accent.hover": "#b1dbc3",
+        "accent.pressed": "#85b69e",
+        "accent.soft": "#293e38",
+        "accent.text": "#98c9b0",
+        "accent.on_soft": "#98c9b0"
+      }
+    },
+    "deckcraft": {
+      "light": {
+        "accent.solid": "#88512c",
+        "accent.hover": "#724222",
+        "accent.pressed": "#5c361f",
+        "accent.soft": "#f4e7db",
+        "accent.text": "#88512c",
+        "accent.on_soft": "#88512c"
+      },
+      "dark": {
+        "accent.solid": "#e3b58c",
+        "accent.hover": "#efcca9",
+        "accent.pressed": "#cda078",
+        "accent.soft": "#45352a",
+        "accent.text": "#e3b58c",
+        "accent.on_soft": "#e3b58c"
+      }
+    },
+    "pdfcraft": {
+      "light": {
+        "accent.solid": "#924353",
+        "accent.hover": "#7c3445",
+        "accent.pressed": "#642a37",
+        "accent.soft": "#f5e1e6",
+        "accent.text": "#924353",
+        "accent.on_soft": "#924353"
+      },
+      "dark": {
+        "accent.solid": "#e0a6b0",
+        "accent.hover": "#f0c0c6",
+        "accent.pressed": "#c8909b",
+        "accent.soft": "#462f38",
+        "accent.text": "#e0a6b0",
+        "accent.on_soft": "#e0a6b0"
+      }
+    }
+  }
+}

@@ -75,6 +75,21 @@ def extract(archive, destination, root_name):
     return destination / root_name
 
 
+def install_graphite(office, tree, app):
+    """Embed a standard Craft theme. Resolve app overrides before the desktop
+    app ID can influence them. Source documents keep their own palettes.
+    """
+    palette = json.loads((office / 'graphite.json').read_text())
+    variants = palette.pop('apps')[app['upstream']]
+    for mode in ('light', 'dark'):
+        palette[mode].update(variants[mode])
+    ui = tree / 'crates/ui-egui/src'
+    (ui / 'greyward-theme.json').write_text(json.dumps(palette, indent=2) + '\n')
+    shutil.copyfile(office / 'graphite.rs', ui / 'greyward-theme.rs')
+    if app['slug'] in ('writer', 'sheets', 'slides'):
+        shutil.copyfile(office / 'graphite-colors.rs', ui / 'greyward-colors.rs')
+
+
 def prepare(repo, cache, output, slug):
     manifest = json.loads((repo / 'packaging/greyward-office/source.json').read_text())
     app = next(a for a in manifest['applications'] if a['slug'] == slug)
@@ -143,6 +158,7 @@ def prepare(repo, cache, output, slug):
                 raise ValueError('Bundled runtime resource license differs from upstream pin')
             shutil.copyfile(license_source, resources / license_name)
         (resources / 'ATTRIBUTION.json').write_text(json.dumps(declared, indent=2) + '\n')
+    install_graphite(repo / 'packaging/greyward-office', tree, app)
     icon = repo / 'branding/source' / ('greyward-' + slug + '.svg')
     if digest(icon) != app['iconSha256']:
         raise ValueError('Unreviewed icon')
@@ -180,6 +196,9 @@ def prepare(repo, cache, output, slug):
     embedded = tree / 'assets/app-icon/hicolor/256x256/apps' / ('ai.storyteller.' + app['upstream'] + '.png')
     shutil.copyfile(assets / '256.png', embedded)
     about_icon = tree / 'assets/app-icon/hicolor/128x128/apps' / ('ai.storyteller.' + app['upstream'] + '.png')
+    svg_mark = tree / 'assets/app-icon' / (app['upstream'] + '-mark.svg')
+    if svg_mark.is_file():
+        shutil.copyfile(icon, svg_mark)
     if about_icon.exists():
         shutil.copyfile(assets / '128.png', about_icon)
     receipt = {'schema': 'greyward.office-build/v1', 'application': app,

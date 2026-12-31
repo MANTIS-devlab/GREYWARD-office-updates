@@ -1,8 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
- <title>GREYWARD Slides application</title>
- <defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#41352C"/><stop offset="1" stop-color="#0B0D10"/></linearGradient><linearGradient id="accent" x2="1" y2="1"><stop stop-color="#EDC7A5"/><stop offset="1" stop-color="#B77F51"/></linearGradient><linearGradient id="edge" x2="1" y2="1"><stop stop-color="#AFBEC9"/><stop offset="1" stop-color="#665341"/></linearGradient></defs>
- <rect x="12" y="12" width="104" height="104" rx="25" fill="url(#body)" stroke="url(#edge)" stroke-width="2"/>
- <rect x="19" y="19" width="90" height="90" rx="19" fill="none" stroke="#C68D5F" stroke-opacity=".22"/>
- <rect x="31" y="34" width="66" height="45" rx="6" fill="none" stroke="url(#accent)" stroke-width="5"/><path d="M44 66v-9m13 9V47m13 19V53" stroke="url(#accent)" stroke-width="6" stroke-linecap="round"/><path d="m80 49 10 8-10 8Z" fill="#EDC7A5"/><path d="M64 81v9m-11 0h22" stroke="#C68D5F" stroke-width="4" stroke-linecap="round"/>
- <path d="M48 100h32" stroke="#C68D5F" stroke-width="3" stroke-linecap="round"/>
+  <title>GREYWARD Slides application</title>
+  <defs>
+    <linearGradient id="stock" x2=".6" y2="1">
+      <stop stop-color="#EDC7A5"/><stop offset=".46" stop-color="#C68D5F"/><stop offset="1" stop-color="#B77F51"/>
+    </linearGradient>
+    <linearGradient id="graphite" x2=".38" y2="1">
+      <stop stop-color="#41352C"/><stop offset="1" stop-color="#0B0D10"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".35" y2="1">
+      <stop stop-color="#EDC7A5"/><stop offset="1" stop-color="#C68D5F"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".3" y2="1">
+      <stop stop-color="#EDC7A5"/><stop offset="1" stop-color="#665341"/>
+    </linearGradient>
+  </defs>
+  <rect x="34" y="12" width="85" height="104" rx="6" fill="url(#stock)"/>
+  <path d="M69 27a36 36 0 1 0 40 40H69z" fill="#623D23" opacity=".55"/>
+  <path d="M74 26v36h36a36 36 0 0 0-36-36Z" fill="#FFE0BD" opacity=".9"/>
+  <path d="M40 13h73q5 0 5 5" fill="none" stroke="#fff" opacity=".44" stroke-width="2"/>
+  <rect x="34" y="27" width="56" height="82" rx="5" fill="#080C12" opacity=".24"/>
+  <rect x="7" y="25" width="80" height="80" rx="6" fill="url(#graphite)" stroke="url(#edge)" stroke-width="1.5"/>
+  <path d="M20 43h54v34H20z" fill="none" stroke="url(#ink)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M32 68V57m14 11V52m14 16v-8M47 80v8m-11 0h22" fill="none" stroke="url(#ink)" stroke-width="6" stroke-linecap="round"/>
 </svg>

@@ -42,12 +42,97 @@ class WriterIntegrationTests(unittest.TestCase):
         changed = [line[1:] for line in text.splitlines()
                    if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
         self.assertFalse(any("#[default]" in line or "Appearance::" in line for line in changed))
-        self.assertIn("title_bar: Color32::from_rgb(0x0B, 0x0D, 0x10)", text)
+        self.assertIn("title_bar: ink(c.surface.chrome)", text)
+        self.assertIn("crate::greyward::apply(env)", text)
         self.assertIn("crates/ui-egui/src/os_window.rs", recipe["adaptedInputs"])
         targets = {line.split()[2][2:] for line in text.splitlines() if line.startswith("diff --git ")}
         self.assertEqual(targets, set(recipe["adaptedInputs"]))
         self.assertIn("crates/ui-egui/src/theme/legacy.rs", targets)
         self.assertNotIn("crates/ui-egui/src/theme.rs", targets)
+
+
+class GraphiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import candidate
+        from seal import recipe_files
+        cls.office = AUTOMATION.parent
+        cls.inputs = candidate.validate_sources(ROOT)
+        cls.files = set(recipe_files(ROOT))
+        spec = importlib.util.spec_from_file_location('office_gui', AUTOMATION / 'gui-check.py')
+        cls.gui = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.gui)
+
+    def test_graphite_is_pinned_and_embedded_for_each_runtime(self):
+        from prepare import install_graphite
+        palette = json.loads((self.office / 'graphite.json').read_text())
+        for file in ('graphite.rs', 'graphite-colors.rs', 'graphite.json'):
+            self.assertIn(self.office / file, self.files)
+            self.assertIn('packaging/greyward-office/' + file, self.inputs['integrationSources'])
+        for app in self.inputs['applications']:
+            with self.subTest(slug=app['slug']), tempfile.TemporaryDirectory() as work:
+                ui = Path(work) / 'crates/ui-egui/src'
+                ui.mkdir(parents=True)
+                install_graphite(self.office, Path(work), app)
+                data = json.loads((ui / 'greyward-theme.json').read_text())
+                self.assertNotIn('apps', data)
+                self.assertEqual(data['variants'], 'both')
+                for mode in ('dark', 'light'):
+                    self.assertEqual(data[mode]['surface.panel'], palette[mode]['surface.panel'])
+                    self.assertEqual(data[mode]['accent.solid'], palette['apps'][app['upstream']][mode]['accent.solid'])
+                self.assertEqual((ui / 'greyward-colors.rs').exists(), app['slug'] != 'pdf')
+                patch_text = (self.office / app['patch']).read_text()
+                self.assertIn('include!("greyward-theme.rs")', patch_text)
+                self.assertEqual('include!("greyward-colors.rs")' in patch_text, app['slug'] != 'pdf')
+                # A drifting root hook must stop promotion, never turn into a cosmetic skip.
+                for part in patch_text.split('@@ -')[1:]:
+                    if any(s in part for s in ('greyward::apply(', 'include!("greyward-', 'app.window_controls = false',
+                                               'let requires_native_frame = cfg!', 'greyward-security-center-route')):
+                        self.assertNotIn('[greyward-presentation]', part.splitlines()[0])
+
+    def test_window_probe_ignores_helpers_and_undecorated_clients(self):
+        app = 'systems.mantis.greyward.Sheets'
+        helper = '  0x10 "helper": ("" "' + app + '")  1x1+0+0'
+        tree = helper + '\n  0x25 "Budget": ("" "' + app + '")  1200x720+0+0'
+        self.assertIsNone(self.gui.office_window(helper, app))
+        self.assertIsNone(self.gui.office_window(tree, 'systems.mantis.greyward.PDF'))
+        self.assertEqual(self.gui.office_window(tree, app), '0x25')
+        motif = '_MOTIF_WM_HINTS(_MOTIF_WM_HINTS) = 0x2, 0x0, {}, 0x0, 0x0'
+        for bits, expected in ((0, False), (1, True), (8, False), (9, False), (104, True)):
+            self.assertEqual(self.gui.requests_frame(motif.format(hex(bits))), expected)
+        self.assertTrue(self.gui.requests_frame('_MOTIF_WM_HINTS:  not found.'))
+        self.assertFalse(self.gui.requests_frame('_MOTIF_WM_HINTS: invalid'))
+        self.assertFalse(self.gui.requests_frame(''))
+
+    def test_wrong_window_and_old_probes_cannot_reach_the_signer(self):
+        from seal import validate_evidence
+        app = self.inputs['applications'][0]
+        record = dict(app_id=app['appId'], private_x11_startup=True, no_tcp_udp_listener=True,
+                      native_titlebar_requested=True, rendered_palette='light')
+        validate_evidence(app, 'gui', record)
+        for key in record:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_evidence(app, 'gui', {k: v for k, v in record.items() if k != key})
+        for change in (dict(app_id='other'), dict(native_titlebar_requested=False), dict(rendered_palette='upstream')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate_evidence(app, 'gui', {**record, **change})
+
+    def test_framebuffer_must_contain_multiple_office_surfaces(self):
+        import struct
+        palette = json.loads((self.office / 'graphite.json').read_text())
+        h = [100, 7, 2, 24, 1280, 800, 0, 0, 32, 0, 32, 32, 5120, 4, 0xff0000, 0xff00, 0xff] + [0] * 8
+        header = struct.pack('>25I', *h)
+        with tempfile.TemporaryDirectory() as work:
+            fb = Path(work) / 'screen'
+            fb.write_bytes(header + bytes(5120 * 800))
+            self.assertIsNone(self.gui.rendered_palette(fb, palette))
+            for mode in ('dark', 'light'):
+                values = [int(palette[mode][name][1:], 16) for name in ('surface.panel', 'surface.background')]
+                fb.write_bytes(header + struct.pack('<II', *values) * (640 * 800))
+                self.assertEqual(self.gui.rendered_palette(fb, palette), mode)
+            fb.write_bytes(header)
+            with self.assertRaises(ValueError):
+                self.gui.rendered_palette(fb, palette)
 
 
 class CadenceTests(unittest.TestCase):
@@ -832,7 +917,8 @@ class OrchestrationTests(unittest.TestCase):
                 if name == 'pdf-engine.json':
                     data = {'pdf': {'round_trip': True}}
                 if name == 'pdf-gui.json':
-                    data = {'private_x11_startup': True, 'no_tcp_udp_listener': True}
+                    data = {'app_id': 'systems.mantis.greyward.PDF', 'private_x11_startup': True, 'no_tcp_udp_listener': True,
+                            'native_titlebar_requested': True, 'rendered_palette': 'dark'}
                 (incoming / name).write_text(json.dumps(data))
             stat = Path.stat
             for mebibytes in (420, 451):

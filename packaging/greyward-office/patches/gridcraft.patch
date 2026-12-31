@@ -1,190 +1,66 @@
-diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
---- a/crates/ui-egui/src/backstage.rs
-+++ b/crates/ui-egui/src/backstage.rs
-@@ -752,25 +752,25 @@ [greyward-presentation]
-         // The picker may suggest a workbook extension; the export writes the chosen format.
-         let path = std::path::Path::new(&path).with_extension(fmt).to_string_lossy().into_owned();
-         return match app.run(id, json!({"path": path})) {
-             Ok(_) => true,
-             Err(e) => {
--                app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                 false
-             }
-         };
+diff --git a/apps/gridcraft/src/main.rs b/apps/gridcraft/src/main.rs
+--- a/apps/gridcraft/src/main.rs
++++ b/apps/gridcraft/src/main.rs
+@@ -134,3 +134,4 @@
+     // ...and its light or dark appearance (#239), until a theme is chosen and saved in ui.json.
+-    app.ui.system_theme = true;
++    app.ui.system_theme = false;
++    app.ui.dark = true;
+     let Some(dir) = config_dir() else { return };
+@@ -525,5 +526,4 @@
      }
-     if app.services.download.is_none() {
--        app.message = Some(("GridCraft".into(), "Exporting needs a file picker, which this window doesn't have.".into()));
-+        app.message = Some(("Sheets".into(), "Exporting needs a file picker, which this window doesn't have.".into()));
-         return false;
-     }
-     if fmt == "pdf" {
-         // Without a path the PDF comes back as bytes, which `SheetApp::run` hands to the browser.
-         return match app.run(id, json!({})) {
-             Ok(_) => true,
-             Err(e) => {
--                app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                 false
-             }
-         };
-     }
-     app.store_view_state();
-@@ -785,22 +785,22 @@ [greyward-presentation]
-                 }
-                 _ => false,
-             }
-         }
-         Err(e) => {
--            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+            app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-             false
-         }
-     }
- }
- 
- /// Excel's File › Account: product information and the About window.
- fn account(app: &mut SheetApp, ui: &mut Ui) {
-     let t = Tokens::get(ui.ctx());
-     let lang = app.ui.language;
-     section(ui, lang, "Product Information");
--    ui.label(RichText::new("GridCraft").font(theme::ui_bold(16.0)).color(t.text));
-+    ui.label(RichText::new("Sheets").font(theme::ui_bold(16.0)).color(t.text));
-     ui.add_space(8.0);
-     egui::Grid::new("backstage_account").num_columns(2).spacing(vec2(18.0, 8.0)).show(ui, |ui| {
-         for (label, value) in
-             [("Version", env!("CARGO_PKG_VERSION").to_string()), ("Platform", platform()), ("Licence", env!("CARGO_PKG_LICENSE").to_string())]
-         {
-@@ -809,17 +809,17 @@ [greyward-presentation]
-             ui.end_row();
-         }
-     });
-     ui.add_space(18.0);
-     ui.horizontal(|ui| {
--        if square_button(ui, Icon::Info, lang.tr("About GridCraft")).clicked() {
-+        if square_button(ui, Icon::Info, lang.tr("About Sheets")).clicked() {
-             app.open_dialog("about", json!({}));
-         }
-         ui.add_space(12.0);
-         ui.vertical(|ui| {
-             ui.add_space(14.0);
--            ui.label(RichText::new(lang.tr("About GridCraft")).font(theme::ui_bold(13.5)).color(t.text));
-+            ui.label(RichText::new(lang.tr("About Sheets")).font(theme::ui_bold(13.5)).color(t.text));
-             dim(ui, lang.tr("Version, contributors and the AI models that helped"));
-         });
-     });
- }
- 
-diff --git a/crates/ui-egui/src/craft_fonts_policy.rs b/crates/ui-egui/src/craft_fonts_policy.rs
---- a/crates/ui-egui/src/craft_fonts_policy.rs
-+++ b/crates/ui-egui/src/craft_fonts_policy.rs
-@@ -122,11 +122,11 @@ [greyward-presentation]
-                     expected.join(","),
-                     row.scripts.join(",")
-                 ));
-             }
-         } else if REQUIRED_FACES.iter().chain(CHINESE_FACES.iter()).any(|(family, _, _)| *family == row.family) {
--            return Err(format!("{} has an unexpected style {:?}; GridCraft only permits the exact required faces", row.family, row.style));
-+            return Err(format!("{} has an unexpected style {:?}; Sheets only permits the exact required faces", row.family, row.style));
-         }
-     }
-     Ok(())
- }
- 
-diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
---- a/crates/ui-egui/src/dialogs.rs
-+++ b/crates/ui-egui/src/dialogs.rs
-@@ -995,11 +995,11 @@ [greyward-presentation]
-             }
-             "manageRules" => Dialog::custom("manageRules", "Conditional Formatting Rules Manager", json!({})),
-             "commandSearch" => Dialog::custom("commandSearch", "Search Commands", json!({})),
-             "agents" => Dialog::custom("agents", "Agent Control", json!({})),
-             "about" => {
--                let mut d = Dialog::custom("about", "About GridCraft", json!({}));
-+                let mut d = Dialog::custom("about", "About Sheets", json!({}));
-                 d.tab = match p("tab").as_str() {
-                     Some(t @ ("Contributors" | "Models")) => t.to_string(),
-                     _ => "About".into(),
-                 };
-                 d
-@@ -1095,11 +1095,11 @@ [greyward-presentation]
-                 dialog
-             }
-             "pickList" => Dialog::custom("pickList", "Pick From List", json!({})),
-             "saveCopy" => Dialog::custom("saveCopy", "Save a Copy", json!({"format": p("format")})),
-             "saveChanges" => Dialog::custom("saveChanges", "Save Changes?", json!({"title": p("title"), "quit": p("quit")})),
--            "start" => Dialog::custom("start", "GridCraft", json!({})),
-+            "start" => Dialog::custom("start", "Sheets", json!({})),
-             "comments" => {
-                 app.grid.pane = None;
-                 app.run_or_alert("review.showComments", json!({"on": true}));
-                 return None;
-             }
-diff --git a/crates/ui-egui/src/formula_bar.rs b/crates/ui-egui/src/formula_bar.rs
---- a/crates/ui-egui/src/formula_bar.rs
-+++ b/crates/ui-egui/src/formula_bar.rs
-@@ -387,11 +387,11 @@ [greyward-presentation]
-                     app.run("edit.goTo", json!({"reference": target}))
-                 } else {
-                     app.run("formulas.defineName", json!({"name": target}))
-                 };
-                 if let Err(e) = r {
--                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                    app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                 }
-                 app.grid.ensure_visible = true;
-             }
-         }
-         app.name_box = None;
-diff --git a/crates/ui-egui/src/macro_ui.rs b/crates/ui-egui/src/macro_ui.rs
---- a/crates/ui-egui/src/macro_ui.rs
-+++ b/crates/ui-egui/src/macro_ui.rs
-@@ -505,11 +505,11 @@ [greyward-presentation]
-     let desc = list.iter().find(|e| e.kind == kind && e.name.eq_ignore_ascii_case(name.trim())).map(|e| e.description.clone()).unwrap_or_default();
-     ui.label(egui::RichText::new(if desc.is_empty() { " ".to_string() } else { desc }).color(t.text_dim));
-     if vba {
-         ui.add_space(6.0);
-         ui.label(
--            egui::RichText::new("This workbook also has a VBA project. GridCraft keeps it when you save but does not run it.").color(t.text_dim),
-+            egui::RichText::new("This workbook also has a VBA project. Sheets keeps it when you save but does not run it.").color(t.text_dim),
-         );
-     }
-     d.values.insert("name".into(), json!(name));
-     d.values.insert("kind".into(), json!(kind.key()));
- }
+-    // Linux/BSD: Excel's layout — no window-manager title bar above ours; our title bar carries the
+-    // window controls. `GRIDCRAFT_SYSTEM_TITLEBAR=1` keeps the system frame.
+-    app.window_controls = cfg!(not(any(target_os = "macos", target_os = "windows"))) && std::env::var_os("GRIDCRAFT_SYSTEM_TITLEBAR").is_none();
++    // Keep the command strip. The compositor owns the window frame on GREYWARD.
++    app.window_controls = false;
+     // The window carries its channel's name and OS app id: a nightly window is never mistaken for
+diff --git a/apps/gridcraft/src/native_menu.rs b/apps/gridcraft/src/native_menu.rs
+--- a/apps/gridcraft/src/native_menu.rs
++++ b/apps/gridcraft/src/native_menu.rs
+@@ -186,3 +186,3 @@ [greyward-presentation]
+                 ("Contributors…", "dialog:about:Contributors", None),
+-                ("GridCraft on getartcraft.com", "url:https://getartcraft.com/apps/gridcraft", None),
++                ("Sheets on getartcraft.com", "url:https://getartcraft.com/apps/gridcraft", None),
+                 ("Join the ArtCraft Discord…", "url:https://discord.gg/artcraft", None),
+@@ -224,4 +224,4 @@ [greyward-presentation]
+         let menu = Menu::new();
+-        let app_menu = Submenu::new("GridCraft", true);
+-        let about = MenuItem::with_id("dialog:about", "About GridCraft", true, None);
++        let app_menu = Submenu::new("Sheets", true);
++        let about = MenuItem::with_id("dialog:about", "About Sheets", true, None);
+         let _ = app_menu.append_items(&[
+@@ -235,3 +235,3 @@ [greyward-presentation]
+             &PredefinedMenuItem::separator(),
+-            &MenuItem::with_id(QUIT, "Quit GridCraft", true, Accelerator::from_str("CMD+Q").ok()),
++            &MenuItem::with_id(QUIT, "Quit Sheets", true, Accelerator::from_str("CMD+Q").ok()),
+         ]);
+diff --git a/apps/gridcraft/src/print.rs b/apps/gridcraft/src/print.rs
+--- a/apps/gridcraft/src/print.rs
++++ b/apps/gridcraft/src/print.rs
+@@ -47,3 +47,3 @@ [greyward-presentation]
+                 scaling: craft_print::Scaling::ShrinkToFit,
+-                title: "GridCraft document".into(),
++                title: "Sheets document".into(),
+                 ..Default::default()
 diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
 --- a/crates/ui-egui/src/app/commands.rs
 +++ b/crates/ui-egui/src/app/commands.rs
-@@ -139,11 +139,11 @@ [greyward-presentation]
-         // Shown in the window the user ends up in, also after a command that switched windows.
-         self.follow_active_window();
-         if e.contains("is not available right now") {
-             self.toast = Some((e, now_ms()));
+@@ -188,3 +188,3 @@ [greyward-presentation]
          } else {
 -            self.message = Some(("GridCraft".into(), clean_error(&e)));
 +            self.message = Some(("Sheets".into(), clean_error(&e)));
          }
-     }
- 
-     /// UI-only commands (dialogs, view toggles that aren't saved in the file).
-     fn run_ui_command(&mut self, id: &str, p: &Json) -> Option<Result<Json, String>> {
-@@ -303,11 +303,11 @@ [greyward-presentation]
-         self.follow_active_window();
-         self.prune_selected_object();
-         for req in self.session.take_ui_requests() {
-             match req {
+@@ -386,3 +386,3 @@ [greyward-presentation]
                  UiRequest::Dialog(name, params) => self.open_dialog(&name, params),
 -                UiRequest::Message(m) => self.message = Some(("GridCraft".into(), m)),
 +                UiRequest::Message(m) => self.message = Some(("Sheets".into(), m)),
                  UiRequest::EditCell(text) => {
-                     let text = text.map(|text| {
-                         self.session
-                             .active()
-                             .map(|d| formula_locale::display_template(&text, self.ui.language.formula_locale(), &d.wb, d.wb.active_sheet()))
 diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.rs
 --- a/crates/ui-egui/src/app/editing.rs
 +++ b/crates/ui-egui/src/app/editing.rs
-@@ -23,11 +23,11 @@ [greyward-presentation]
+@@ -24,13 +24,13 @@ [greyward-presentation]
+         let Some(sh) = d.wb.active() else { return };
          let at = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
          // A locked cell on a protected sheet can't be entered (Excel's warning, and the engine
          // refuses `cell.set` anyway): refuse before a draft exists, rather than leaving one that
@@ -197,7 +73,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          // A picture has no editable scalar text. Selecting it, F2, or clicking
          // the formula bar must not turn its fallback value into a text edit.
          // Typing still starts an intentional replacement.
-@@ -146,17 +146,17 @@ [greyward-presentation]
+         if text.is_none() && sh.cell_pictures.contains_key(&at) {
+@@ -170,43 +170,43 @@ [greyward-presentation]
+             return true;
          }
          // A draft on a cell sheet protection now locks (the sheet was protected while it was
          // open) can't be entered: drop it with the warning instead of keeping it, which would
@@ -217,7 +95,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  return false;
              }
              None => text,
-@@ -164,11 +164,11 @@ [greyward-presentation]
+         };
          // Data validation.
          if let Some(d) = self.session.active()
              && let Some((dv, msg)) = gridcraft_engine::cmd::data::check_validation(&d.wb, ed.sheet, ed.cell, &text)
@@ -230,7 +108,7 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  self.session.mode = gridcraft_engine::Mode::Edit;
                  return false;
              }
-@@ -176,11 +176,11 @@ [greyward-presentation]
+             self.toast = Some((msg, now_ms()));
          }
          // Point mode can leave another sheet active; the edit belongs to the sheet it started on.
          if self.session.active().is_some_and(|d| d.wb.active_sheet() != ed.sheet)
@@ -243,7 +121,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
              return false;
          }
          // Committing nothing into an empty cell changes nothing: no undo step (#1855, Backspace has
-@@ -205,11 +205,11 @@ [greyward-presentation]
+         // already cleared the cell as its own step).
+@@ -229,13 +229,13 @@ [greyward-presentation]
+                     self.move_after_enter(dr, dc);
                  }
                  self.after_engine();
                  true
@@ -256,7 +136,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  false
              }
          }
-@@ -238,11 +238,11 @@ [greyward-presentation]
+     }
+@@ -262,13 +262,13 @@ [greyward-presentation]
+             Some(_) if hidden => Some(DRAFT_CODE_HIDDEN),
              Some(_) => None,
          };
          if let Some(why) = why {
@@ -269,7 +151,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          if let (true, Some(sheet), Some(ed)) = (moved, found, self.editor.as_mut()) {
              ed.sheet = sheet;
              ed.sheet_order = order;
-@@ -261,11 +261,11 @@ [greyward-presentation]
+             ed.point_anchor = None;
+@@ -285,13 +285,13 @@ [greyward-presentation]
+         match ed.sheet_in(&d.wb) {
              Some(sheet) => {
                  ed.sheet = sheet;
                  true
@@ -282,7 +166,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          }
      }
  
-@@ -298,11 +298,11 @@ [greyward-presentation]
+     /// Commits the edit with an arrow key. The arrow is an ordinary move, so it ends a run of Tabs
+@@ -322,13 +322,13 @@ [greyward-presentation]
+         let Some(d) = self.session.active() else { return };
          let Some(sh) = d.wb.active() else { return };
          let at = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
          // A locked cell on a protected sheet is refused before a draft exists, as `begin_edit`
@@ -295,7 +181,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          let py = sh.cell(at).and_then(|c| c.py.as_deref());
          // A Python cell's code hidden on a protected sheet stays out of view, and Python mode
          // doesn't start on it with no code, which a commit would write over the hidden code.
-@@ -376,11 +376,11 @@ [greyward-presentation]
+         if py.is_some() && gridcraft_engine::display::formula_hidden(&d.wb, sh, at) {
+@@ -400,13 +400,13 @@ [greyward-presentation]
+         if old.is_some_and(|py| py.code == code) {
              return true;
          }
          // A draft on a cell sheet protection now locks can never be entered: it is dropped with
@@ -308,7 +196,9 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
          // No code at all: a Python cell is cleared through cell.set, as an empty entry clears any
          // other cell (code of spaces is still code). On another cell there is nothing to write.
          let r = match (ed.text.is_empty(), python_cell) {
-@@ -392,11 +392,11 @@ [greyward-presentation]
+             (true, false) => return true,
+@@ -416,13 +416,13 @@ [greyward-presentation]
+         match r {
              Ok(_) => {
                  self.after_engine();
                  true
@@ -321,897 +211,116 @@ diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.
                  false
              }
          }
+     }
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -4,11 +4,11 @@ [greyward-presentation]
-     pub fn open_path(&mut self, path: &str) {
-         match self.run("file.open", json!({"path": path})) {
-             Ok(r) => self.after_open(Some(path), &r),
-             // A password-protected workbook: ask for the password; the dialog opens it.
-             Err(e) if e.contains(gridcraft_engine::io::PASSWORD_REQUIRED) => self.open_dialog("openPassword", json!({"path": path})),
+@@ -11,3 +11,3 @@ [greyward-presentation]
+             }
 -            Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
 +            Err(e) => self.message = Some(("Sheets".into(), clean_error(&e))),
          }
-         self.after_engine();
-     }
- 
-     /// What follows a successful `file.open`: the workbook shows (not the Backstage), the Recent
-@@ -46,11 +46,11 @@ [greyward-presentation]
-             // The reader says "dropped" when the VBA project was missing or unreadable; never promise to keep it then.
-             let dropped = vba.iter().any(|m| m.contains("dropped"));
-             let text = if dropped {
-                 "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file."
+@@ -53,3 +53,3 @@ [greyward-presentation]
              } else {
 -                "This workbook contains VBA macros. GridCraft keeps them when you save as .xlsm, but does not run them."
 +                "This workbook contains VBA macros. Sheets keeps them when you save as .xlsm, but does not run them."
              };
-             self.notice = Some(Notice { text: text.into(), kind: NoticeKind::Warning, action: Some(("What this means".into(), "macros".into())) });
-         } else {
-             let text = if msgs.len() == 1 {
-                 msgs[0].to_string()
-@@ -93,11 +93,11 @@ [greyward-presentation]
-                 }
-                 Err(e) if e.contains(gridcraft_engine::io::PASSWORD_REQUIRED) => {
-                     self.backstage = None;
-                     self.open_dialog("openPassword", json!({"name": name, "base64": b64}));
+@@ -104,3 +104,3 @@ [greyward-presentation]
                  }
 -                Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
 +                Err(e) => self.message = Some(("Sheets".into(), clean_error(&e))),
              }
-             self.after_engine();
-         }
-     }
- 
 diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
 --- a/crates/ui-egui/src/app/prefs.rs
 +++ b/crates/ui-egui/src/app/prefs.rs
-@@ -59,9 +59,9 @@ [greyward-presentation]
-     pub fn check_for_updates(&mut self) {
-         #[cfg(not(target_arch = "wasm32"))]
-         updates_ui::start(self, true);
-         #[cfg(target_arch = "wasm32")]
+@@ -51,3 +51,3 @@
          {
 -            self.message = Some(("GridCraft".into(), "The web version is always the latest release.".into()));
 +            self.message = Some(("Sheets".into(), "The web version is always the latest release.".into()));
          }
-     }
- }
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -166,3 +166,3 @@
+         let Some(d) = self.session.active() else { return };
+-        let title = format!("{}{}", d.display_title(), if d.is_dirty() { " — Edited" } else { "" });
++        let title = format!("{}{}", d.display_title(), if d.is_dirty() { " •" } else { "" });
+         let title = crate::channel::window_title(&title);
+@@ -560,3 +560,3 @@
+         let title = app.session.active().unwrap().display_title().to_string();
+-        let expected = format!("{title}{}", if app.session.active().unwrap().is_dirty() { " — Edited" } else { "" });
++        let expected = format!("{title}{} — Sheets", if app.session.active().unwrap().is_dirty() { " •" } else { "" });
+         assert_eq!(titles(&first), [expected], "the first logic tick titles the window");
+@@ -567,3 +567,3 @@
+         let third = ctx.run_logic(&egui::RawInput::default(), |ctx| app.logic(ctx));
+-        let expected = format!("Renamed{}", if app.session.active().unwrap().is_dirty() { " — Edited" } else { "" });
++        let expected = format!("Renamed{} — Sheets", if app.session.active().unwrap().is_dirty() { " •" } else { "" });
+         assert_eq!(titles(&third), [expected], "a rename while hidden updates the title");
 diff --git a/crates/ui-egui/src/backstage/options.rs b/crates/ui-egui/src/backstage/options.rs
 --- a/crates/ui-egui/src/backstage/options.rs
 +++ b/crates/ui-egui/src/backstage/options.rs
-@@ -162,11 +162,11 @@ [greyward-presentation]
- 
- /// Refuses a typed setting with a message, leaving the workbook as it was. The Enter that
- /// committed the field is consumed so it doesn't also dismiss the message box in this frame.
- fn refuse(app: &mut SheetApp, ui: &mut Ui, text: &str) {
+@@ -166,3 +166,3 @@ [greyward-presentation]
      ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
 -    app.message = Some(("GridCraft".into(), app.ui.language.tr(text).into()));
 +    app.message = Some(("Sheets".into(), app.ui.language.tr(text).into()));
  }
- 
- /// Maximum Iterations as typed: a whole number from 1 to 32767, or `None` (Excel refuses others).
- fn parse_max_iterations(text: &str) -> Option<u32> {
-     let n = text.trim().parse::<u32>().ok()?;
-diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
---- a/crates/ui-egui/src/dialogs/about.rs
-+++ b/crates/ui-egui/src/dialogs/about.rs
-@@ -13,14 +13,14 @@ [greyward-presentation]
-     ui.separator();
-     match d.tab.as_str() {
-         "Contributors" => crate::credits::contributors_ui(ui),
-         "Models" => crate::credits::models_ui(ui),
-         _ => {
--            ui.heading("GridCraft");
-+            ui.heading("Sheets");
-             ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
-             ui.add_space(4.0);
--            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
-+            ui.label("A clean-room, open-source, Rust-native spreadsheet. GREYWARD integration based on GridCraft by the ArtCraft team.");
-             ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
-             ui.hyperlink_to("Join the ArtCraft Discord", "https://discord.gg/artcraft");
-         }
-     }
- }
-diff --git a/crates/ui-egui/src/dialogs/show.rs b/crates/ui-egui/src/dialogs/show.rs
---- a/crates/ui-egui/src/dialogs/show.rs
-+++ b/crates/ui-egui/src/dialogs/show.rs
-@@ -202,11 +202,11 @@ [greyward-presentation]
-                 "analysisToolPak" => analysis_toolpak(app, ui, &mut d, &mut confirm, &mut open),
-                 "solver" => solver(app, ui, &mut d, &mut confirm, &mut open),
-                 "solverResults" => solver_results(app, ui, &mut d, &mut open),
-                 "spelling" => spelling(app, ui, &mut d, &mut open),
-                 "agents" => {
--                    ui.label("GridCraft is fully drivable by agents. Every menu item, button and gesture is a command:");
-+                    ui.label("Sheets is fully drivable by agents. Every menu item, button and gesture is a command:");
-                     ui.add_space(4.0);
-                     ui.monospace("gridcraft --control 7979        # JSON-lines control channel\ngridcraft-cli mcp --connect 7979   # MCP bridged to this window\ngridcraft-cli mcp                   # headless MCP server");
-                     ui.add_space(4.0);
-                     ui.label(format!("{} engine commands are available. See docs/mcp.md and docs/control-protocol.md.", gridcraft_engine::command_specs().len()));
-                 }
-diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/interact.rs
---- a/crates/ui-egui/src/grid/interact.rs
-+++ b/crates/ui-egui/src/grid/interact.rs
-@@ -530,11 +530,11 @@ [greyward-presentation]
-                 gridcraft_engine::EngineError::Disabled("pivot.showDetails".into(), gridcraft_engine::pivot::NOT_A_VALUE_CELL.into()).to_string();
-             match app.run("pivot.showDetails", json!({"cell": c.a1()})) {
-                 Ok(_) => return true,
-                 Err(e) if e == not_a_value_cell => {}
-                 Err(e) => {
--                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                    app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                     return true;
-                 }
-             }
-         }
-         // Following a hyperlink requires a single click in Excel; double-click edits.
-@@ -728,11 +728,11 @@ [greyward-presentation]
-                 if t != src {
-                     // Ctrl (Cmd on macOS) swaps copying and extending, as in Excel.
-                     let mode = if mods.command { "alternate" } else { "series" };
-                     match app.run("edit.autoFill", json!({"source": src.a1(), "target": t.a1(), "mode": mode})) {
-                         Ok(_) => set_fill_tag(app, src, t),
--                        Err(e) => app.message = Some(("GridCraft".into(), crate::clean_error(&e))),
-+                        Err(e) => app.message = Some(("Sheets".into(), crate::clean_error(&e))),
-                     }
-                 }
-             }
-             Drag::Freeze { cols, to: Some(to) } => {
-                 let (rows_now, cols_now) = (geo.fr, geo.fc);
-@@ -744,16 +744,16 @@ [greyward-presentation]
-             }
-             Drag::Move { to: Some(to), .. } => {
-                 let src = sel.current();
-                 // Dropping on cells that hold data asks first, as in Excel.
-                 if to != src.start {
--                    crate::macro_ui::call(app, "GridCraft", "range.move", json!({"range": src.a1(), "to": to.a1()}));
-+                    crate::macro_ui::call(app, "Sheets", "range.move", json!({"range": src.a1(), "to": to.a1()}));
-                 }
-             }
-             Drag::MoveCols { source, before: Some(before) } => {
-                 if let Err(e) = app.run("sheet.moveColumns", json!({"cols": source.a1(), "before": before})) {
--                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                    app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                 }
-             }
-             _ => {}
-         }
-         app.grid.drag_select = false;
-@@ -769,11 +769,11 @@ [greyward-presentation]
-     {
-         let dest = app.session.active().map(|d| d.selection.current().a1());
-         if let Some(dest) = dest
-             && let Err(e) = app.run("edit.formatPainter", json!({"apply": dest}))
-         {
--            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+            app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-         }
-     }
- }
- 
- /// Point mode on a header: inserts a whole-row or whole-column reference instead of selecting,
-diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
---- a/crates/ui-egui/src/grid/menus.rs
-+++ b/crates/ui-egui/src/grid/menus.rs
-@@ -337,18 +337,18 @@ [greyward-presentation]
-         }
-     });
-     if let Some(mode) = chosen {
-         if let Err(e) = app.run("edit.undo", json!({})) {
-             app.grid.fill_tag = None;
--            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+            app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-             return;
-         }
-         match app.run("edit.autoFill", json!({"source": tag.src.a1(), "target": tag.target.a1(), "mode": mode})) {
-             Ok(_) => set_fill_tag(app, tag.src, tag.target),
+diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
+--- a/crates/ui-egui/src/backstage.rs
++++ b/crates/ui-egui/src/backstage.rs
+@@ -241,7 +241,11 @@ [greyward-presentation]
+         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
+                 ui.set_max_width(CONTENT_W);
+-                ui.label(RichText::new(lang.tr(bs.page.label())).font(theme::ui_font(28.0)).color(t.text));
++                if bs.page == Page::Home {
++                    ui.horizontal(|ui| crate::greyward::heading(ui, crate::channel::name()));
++                } else {
++                    ui.label(RichText::new(lang.tr(bs.page.label())).font(theme::ui_font(28.0)).color(t.text));
++                }
+                 ui.add_space(18.0);
+                 match bs.page {
+                     Page::Home => home(app, ui, &mut bs, &mut out),
+@@ -774,13 +778,13 @@ [greyward-presentation]
+         return match app.run(id, json!({"path": path})) {
+             Ok(_) => true,
              Err(e) => {
-                 app.grid.fill_tag = None;
 -                app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
 +                app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+                 false
              }
-         }
+         };
      }
- }
- 
-@@ -372,11 +372,11 @@ [greyward-presentation]
-                     if mode == "ui:series" {
-                         let _ = app.session.run("selection.set", json!({"range": target.union(&src).a1(), "active": src.start.a1()}));
-                         let direction = if target.width() != src.width() { "rows" } else { "columns" };
-                         app.open_dialog("series", json!({"direction": direction}));
-                     } else if let Err(e) = app.run("edit.autoFill", json!({"source": src.a1(), "target": target.a1(), "mode": mode})) {
--                        app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
-+                        app.message = Some(("Sheets".into(), crate::clean_error(&e)));
-                     }
-                 }
+     if app.services.download.is_none() {
+-        app.message = Some(("GridCraft".into(), "Exporting needs a file picker, which this window doesn't have.".into()));
++        app.message = Some(("Sheets".into(), "Exporting needs a file picker, which this window doesn't have.".into()));
+         return false;
+     }
+     if fmt == "pdf" {
+@@ -788,7 +792,7 @@ [greyward-presentation]
+         return match app.run(id, json!({})) {
+             Ok(_) => true,
+             Err(e) => {
+-                app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++                app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+                 false
              }
+         };
+@@ -831,13 +835,13 @@ [greyward-presentation]
+     });
+     ui.add_space(18.0);
+     ui.horizontal(|ui| {
+-        if square_button(ui, Icon::Info, lang.tr("About GridCraft")).clicked() {
++        if square_button(ui, Icon::Info, lang.tr("About Sheets")).clicked() {
+             app.open_dialog("about", json!({}));
+         }
+         ui.add_space(12.0);
+         ui.vertical(|ui| {
+             ui.add_space(14.0);
+-            ui.label(RichText::new(lang.tr("About GridCraft")).font(theme::ui_bold(13.5)).color(t.text));
++            ui.label(RichText::new(lang.tr("About Sheets")).font(theme::ui_bold(13.5)).color(t.text));
+             dim(ui, lang.tr("Version, contributors and the AI models that helped"));
          });
      });
-diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
---- a/crates/ui-egui/src/i18n/cs.rs
-+++ b/crates/ui-egui/src/i18n/cs.rs
-@@ -268,11 +268,11 @@ [greyward-presentation]
-         "Export" => "Exportovat",
-         "Close" => "Zavřít",
-         "Options" => "Možnosti",
-         "Account" => "Účet",
-         "Product Information" => "Informace o produktu",
--        "About GridCraft" => "O aplikaci GridCraft",
-+        "About Sheets" => "O aplikaci Sheets",
-         "Version" => "Verze",
-         "Platform" => "Platforma",
-         "Licence" => "Licence",
-         "Blank workbook" => "Prázdný sešit",
-         "Recent" => "Naposledy použité",
-@@ -368,11 +368,11 @@ [greyward-presentation]
-         "Dark" => "Tmavý",
-         "Interface language" => "Jazyk rozhraní",
-         "Command\nPalette" => "Paleta\npříkazů",
-         "Agent\nControl" => "Řízení\nagenty",
-         "Action\nJournal" => "Deník\nakcí",
--        "About\nGridCraft" => "O aplikaci\nGridCraft",
-+        "About\nSheets" => "O aplikaci\nSheets",
-         "Share" => "Sdílet",
-         "Add Chart\nElement" => "Přidat prvek\ngrafu",
-         "Change\nChart Type" => "Změnit\ntyp grafu",
-         "Switch\nRow/Column" => "Prohodit\nřádky/sloupce",
-         "Data Labels: None" => "Popisky dat: žádné",
-@@ -488,11 +488,11 @@ [greyward-presentation]
-         "Format Chart pane" => "Podokno formátu grafu",
-         "Format as Table" => "Formátovat jako tabulku",
-         "Hide Sheet" => "Skrýt list",
-         "Hierarchy & more" => "Hierarchické a další grafy",
-         "Highlighter" => "Zvýrazňovač",
--        "How agents drive GridCraft (MCP / control channel)" => "Jak agenti ovládají GridCraft (MCP / řídicí kanál)",
-+        "How agents drive Sheets (MCP / control channel)" => "Jak agenti ovládají Sheets (MCP / řídicí kanál)",
-         "Import a text or CSV file" => "Importovat textový soubor nebo CSV",
-         "Insert\nSlicer" => "Vložit\nprůřez",
-         "Insert Function (⇧F3)" => "Vložit funkci (⇧F3)",
-         "Insert Link" => "Vložit odkaz",
-         "Insert Sheet" => "Vložit list",
-diff --git a/crates/ui-egui/src/i18n/de.rs b/crates/ui-egui/src/i18n/de.rs
---- a/crates/ui-egui/src/i18n/de.rs
-+++ b/crates/ui-egui/src/i18n/de.rs
-@@ -280,11 +280,11 @@ [greyward-presentation]
-         "Export" => "Exportieren",
-         "Close" => "Schließen",
-         "Options" => "Optionen",
-         "Account" => "Konto",
-         "Product Information" => "Produktinformationen",
--        "About GridCraft" => "Info zu GridCraft",
-+        "About Sheets" => "Info zu Sheets",
-         "Version" => "Version",
-         "Platform" => "Plattform",
-         "Licence" => "Lizenz",
-         "Version, contributors and the AI models that helped" => "Version, Mitwirkende und die KI-Modelle, die geholfen haben",
-         "Blank workbook" => "Leere Arbeitsmappe",
-@@ -381,11 +381,11 @@ [greyward-presentation]
-         "Dark Mode" => "Dunkler Modus",
-         "Interface language" => "Anzeigesprache",
-         "Command\nPalette" => "Befehls-\npalette",
-         "Agent\nControl" => "Agenten-\nsteuerung",
-         "Action\nJournal" => "Aktions-\nprotokoll",
--        "About\nGridCraft" => "Über\nGridCraft",
-+        "About\nSheets" => "Über\nSheets",
-         "Share" => "Teilen",
-         "Add Chart\nElement" => "Diagrammelement\nhinzufügen",
-         "Change\nChart Type" => "Diagrammtyp\nändern",
-         "Switch\nRow/Column" => "Zeile/Spalte\nwechseln",
-         "Data Labels: None" => "Datenbeschriftungen: Keine",
-diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
---- a/crates/ui-egui/src/i18n/el.rs
-+++ b/crates/ui-egui/src/i18n/el.rs
-@@ -329,11 +329,11 @@ [greyward-presentation]
-         "Dark Mode" => "Σκοτεινή λειτουργία",
-         "Interface language" => "Γλώσσα περιβάλλοντος",
-         "Command\nPalette" => "Παλέτα\nεντολών",
-         "Agent\nControl" => "Έλεγχος\nπρακτόρων",
-         "Action\nJournal" => "Ιστορικό\nενεργειών",
--        "About\nGridCraft" => "Πληροφορίες για\nτο GridCraft",
-+        "About\nSheets" => "Πληροφορίες για\nτο Sheets",
-         "Share" => "Κοινή χρήση",
-         "Add Chart\nElement" => "Προσθήκη στοιχείου\nγραφήματος",
-         "Change\nChart Type" => "Αλλαγή τύπου\nγραφήματος",
-         "Switch\nRow/Column" => "Εναλλαγή\nγραμμής/στήλης",
-         "Data Labels: None" => "Ετικέτες δεδομένων: καμία",
-@@ -475,11 +475,11 @@ [greyward-presentation]
-         "Format Chart pane" => "Παράθυρο μορφοποίησης γραφήματος",
-         "Format as Table" => "Μορφοποίηση ως πίνακας",
-         "Hide Sheet" => "Απόκρυψη φύλλου",
-         "Hierarchy & more" => "Ιεραρχία και άλλα",
-         "Highlighter" => "Εργαλείο επισήμανσης",
--        "How agents drive GridCraft (MCP / control channel)" => "Πώς οι πράκτορες χειρίζονται το GridCraft (MCP / κανάλι ελέγχου)",
-+        "How agents drive Sheets (MCP / control channel)" => "Πώς οι πράκτορες χειρίζονται το Sheets (MCP / κανάλι ελέγχου)",
-         "Import a text or CSV file" => "Εισαγωγή αρχείου κειμένου ή CSV",
-         "Insert\nSlicer" => "Εισαγωγή\nαναλυτή",
-         "Insert Function (⇧F3)" => "Εισαγωγή συνάρτησης (⇧F3)",
-         "Insert Link" => "Εισαγωγή σύνδεσης",
-         "Insert Sheet" => "Εισαγωγή φύλλου",
-@@ -586,11 +586,11 @@ [greyward-presentation]
-         "Insert Calculated Field" => "Εισαγωγή υπολογιζόμενου πεδίου",
-         "Go To Special" => "Ειδική μετάβαση",
-         "Conditional Formatting Rules Manager" => "Διαχείριση κανόνων μορφοποίησης υπό όρους",
-         "Search Commands" => "Αναζήτηση εντολών",
-         "Agent Control" => "Έλεγχος πρακτόρων",
--        "About GridCraft" => "Πληροφορίες για το GridCraft",
-+        "About Sheets" => "Πληροφορίες για το Sheets",
-         "Insert Chart" => "Εισαγωγή γραφήματος",
-         "Select Data Source" => "Επιλογή προέλευσης δεδομένων",
-         "Action Journal" => "Ιστορικό ενεργειών",
-         "Accessibility" => "Προσβασιμότητα",
-         "Chart Title" => "Τίτλος γραφήματος",
-diff --git a/crates/ui-egui/src/i18n/es.rs b/crates/ui-egui/src/i18n/es.rs
---- a/crates/ui-egui/src/i18n/es.rs
-+++ b/crates/ui-egui/src/i18n/es.rs
-@@ -269,11 +269,11 @@ [greyward-presentation]
-         "Export" => "Exportar",
-         "Close" => "Cerrar",
-         "Options" => "Opciones",
-         "Account" => "Cuenta",
-         "Product Information" => "Información del producto",
--        "About GridCraft" => "Acerca de GridCraft",
-+        "About Sheets" => "Acerca de Sheets",
-         "Version" => "Versión",
-         "Platform" => "Plataforma",
-         "Licence" => "Licencia",
-         "Version, contributors and the AI models that helped" => "Versión, colaboradores y los modelos de IA que ayudaron",
-         "Blank workbook" => "Libro en blanco",
-@@ -368,11 +368,11 @@ [greyward-presentation]
-         "Dark Mode" => "Modo oscuro",
-         "Interface language" => "Idioma de la interfaz",
-         "Command\nPalette" => "Paleta de\ncomandos",
-         "Agent\nControl" => "Control\ndel agente",
-         "Action\nJournal" => "Registro\nde acciones",
--        "About\nGridCraft" => "Acerca de\nGridCraft",
-+        "About\nSheets" => "Acerca de\nSheets",
-         "Share" => "Compartir",
-         "Add Chart\nElement" => "Agregar elemento\nde gráfico",
-         "Change\nChart Type" => "Cambiar tipo\nde gráfico",
-         "Switch\nRow/Column" => "Cambiar entre\nfilas y columnas",
-         "Data Labels: None" => "Etiquetas de datos: ninguna",
-diff --git a/crates/ui-egui/src/i18n/fr.rs b/crates/ui-egui/src/i18n/fr.rs
---- a/crates/ui-egui/src/i18n/fr.rs
-+++ b/crates/ui-egui/src/i18n/fr.rs
-@@ -248,11 +248,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Faites glisser pour figer les colonnes",
-         "Drag to freeze rows" => "Faites glisser pour figer les lignes",
-         "Command\nPalette" => "Palette de\ncommandes",
-         "Agent\nControl" => "Contrôle de\nl'agent",
-         "Action\nJournal" => "Journal des\nactions",
--        "About\nGridCraft" => "À propos de\nGridCraft",
-+        "About\nSheets" => "À propos de\nSheets",
-         "Share" => "Partager",
-         "Add Chart\nElement" => "Ajouter un élément\nde graphique",
-         "Change\nChart Type" => "Modifier le type\nde graphique",
-         "Switch\nRow/Column" => "Permuter\nligne/colonne",
-         "Select\nData" => "Sélectionner les\ndonnées",
-@@ -356,11 +356,11 @@ [greyward-presentation]
-         "Export" => "Exporter",
-         "Close" => "Fermer",
-         "Options" => "Options",
-         "Account" => "Compte",
-         "Product Information" => "Informations sur le produit",
--        "About GridCraft" => "À propos de GridCraft",
-+        "About Sheets" => "À propos de Sheets",
-         "Version" => "Version",
-         "Platform" => "Plateforme",
-         "Licence" => "Licence",
-         "Version, contributors and the AI models that helped" => "Version, contributeurs et les modèles d'IA qui ont aidé",
-         "Blank workbook" => "Classeur vide",
-diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
---- a/crates/ui-egui/src/i18n/it.rs
-+++ b/crates/ui-egui/src/i18n/it.rs
-@@ -230,11 +230,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Trascina per bloccare le colonne",
-         "Drag to freeze rows" => "Trascina per bloccare le righe",
-         "Command\nPalette" => "Riquadro\ncomandi",
-         "Agent\nControl" => "Controllo\nagenti",
-         "Action\nJournal" => "Registro\nazioni",
--        "About\nGridCraft" => "Informazioni su\nGridCraft",
-+        "About\nSheets" => "Informazioni su\nSheets",
-         "Share" => "Condividi",
-         "Add Chart\nElement" => "Aggiungi\nelemento grafico",
-         "Change\nChart Type" => "Cambia tipo\ndi grafico",
-         "Switch\nRow/Column" => "Inverti\nriga/colonna",
-         "Select\nData" => "Seleziona\ndati",
-@@ -464,11 +464,11 @@ [greyward-presentation]
-         "Go To Special" => "Vai a speciale",
-         "Name Manager" => "Gestione nomi",
-         "Conditional Formatting Rules Manager" => "Gestione regole di formattazione condizionale",
-         "Search Commands" => "Cerca comandi",
-         "Agent Control" => "Controllo agenti",
--        "About GridCraft" => "Informazioni su GridCraft",
-+        "About Sheets" => "Informazioni su Sheets",
-         "Insert Chart" => "Inserisci grafico",
-         "Select Data Source" => "Seleziona origine dati",
-         "Action Journal" => "Registro azioni",
-         "Macros" => "Macro",
-         "Workbook Statistics" => "Statistiche cartella di lavoro",
-@@ -891,11 +891,11 @@ [greyward-presentation]
-         "Format as Table" => "Formatta come tabella",
-         "Hide" => "Nascondi",
-         "Hide Sheet" => "Nascondi foglio",
-         "Hierarchy & more" => "Gerarchia e altro",
-         "Highlighter" => "Evidenziatore",
--        "How agents drive GridCraft (MCP / control channel)" => "Come gli agenti controllano GridCraft (MCP / canale di controllo)",
-+        "How agents drive Sheets (MCP / control channel)" => "Come gli agenti controllano Sheets (MCP / canale di controllo)",
-         "Import a text or CSV file" => "Importa un file di testo o CSV",
-         "Insert Function" => "Inserisci funzione",
-         "Insert Function (⇧F3)" => "Inserisci funzione (⇧F3)",
-         "Insert Link" => "Inserisci collegamento",
-         "Insert Sheet" => "Inserisci foglio",
-diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
---- a/crates/ui-egui/src/i18n/ja.rs
-+++ b/crates/ui-egui/src/i18n/ja.rs
-@@ -243,11 +243,11 @@ [greyward-presentation]
-     ("Drag to freeze columns", "ドラッグして列を固定"),
-     ("Drag to freeze rows", "ドラッグして行を固定"),
-     ("Command\nPalette", "コマンド パレット"),
-     ("Agent\nControl", "エージェント制御"),
-     ("Action\nJournal", "操作ジャーナル"),
--    ("About\nGridCraft", "GridCraft について"),
-+    ("About\nSheets", "Sheets について"),
-     ("Share", "共有"),
-     ("Add Chart\nElement", "グラフ要素を追加"),
-     ("Change\nChart Type", "グラフの種類の変更"),
-     ("Switch\nRow/Column", "行/列の切り替え"),
-     ("Select\nData", "データの選択"),
-@@ -485,11 +485,11 @@ [greyward-presentation]
-     ("Go To Special", "セルを選択"),
-     ("Name Manager", "名前の管理"),
-     ("Conditional Formatting Rules Manager", "条件付き書式ルールの管理"),
-     ("Search Commands", "コマンドの検索"),
-     ("Agent Control", "エージェント制御"),
--    ("About GridCraft", "GridCraft について"),
-+    ("About Sheets", "Sheets について"),
-     ("Insert Chart", "グラフの挿入"),
-     ("Select Data Source", "データ ソースの選択"),
-     ("Action Journal", "操作ジャーナル"),
-     ("Macros", "マクロ"),
-     ("Workbook Statistics", "ブックの統計情報"),
-@@ -911,11 +911,11 @@ [greyward-presentation]
-     ("Format as Table", "テーブルとして書式設定"),
-     ("Hide", "非表示"),
-     ("Hide Sheet", "シートの非表示"),
-     ("Hierarchy & more", "階層とその他"),
-     ("Highlighter", "蛍光ペン"),
--    ("How agents drive GridCraft (MCP / control channel)", "エージェントによる GridCraft の操作 (MCP / 制御チャネル)"),
-+    ("How agents drive Sheets (MCP / control channel)", "エージェントによる Sheets の操作 (MCP / 制御チャネル)"),
-     ("Import a text or CSV file", "テキストまたは CSV ファイルのインポート"),
-     ("Insert Function", "関数の挿入"),
-     ("Insert Function (⇧F3)", "関数の挿入 (⇧F3)"),
-     ("Insert Link", "リンクの挿入"),
-     ("Insert Sheet", "シートの挿入"),
-diff --git a/crates/ui-egui/src/i18n/ko.rs b/crates/ui-egui/src/i18n/ko.rs
---- a/crates/ui-egui/src/i18n/ko.rs
-+++ b/crates/ui-egui/src/i18n/ko.rs
-@@ -235,11 +235,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "끌어서 열 고정",
-         "Drag to freeze rows" => "끌어서 행 고정",
-         "Command\nPalette" => "명령\n팔레트",
-         "Agent\nControl" => "에이전트\n제어",
-         "Action\nJournal" => "작업\n기록",
--        "About\nGridCraft" => "GridCraft\n정보",
-+        "About\nSheets" => "Sheets\n정보",
-         "Share" => "공유",
-         "Add Chart\nElement" => "차트\n요소 추가",
-         "Change\nChart Type" => "차트 종류\n변경",
-         "Switch\nRow/Column" => "행/열\n전환",
-         "Select\nData" => "데이터\n선택",
-@@ -358,11 +358,11 @@ [greyward-presentation]
-         "Export" => "내보내기",
-         "Close" => "닫기",
-         "Options" => "옵션",
-         "Account" => "계정",
-         "Product Information" => "제품 정보",
--        "About GridCraft" => "GridCraft 정보",
-+        "About Sheets" => "Sheets 정보",
-         "Version" => "버전",
-         "Platform" => "플랫폼",
-         "Licence" => "라이선스",
-         "Version, contributors and the AI models that helped" => "버전, 기여자 및 도움을 준 AI 모델",
-         "Blank workbook" => "새 통합 문서",
-diff --git a/crates/ui-egui/src/i18n/nl.rs b/crates/ui-egui/src/i18n/nl.rs
---- a/crates/ui-egui/src/i18n/nl.rs
-+++ b/crates/ui-egui/src/i18n/nl.rs
-@@ -239,11 +239,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Sleep om kolommen te blokkeren",
-         "Drag to freeze rows" => "Sleep om rijen te blokkeren",
-         "Command\nPalette" => "Opdracht-\npalet",
-         "Agent\nControl" => "Agent-\nbesturing",
-         "Action\nJournal" => "Actie-\nlogboek",
--        "About\nGridCraft" => "Over\nGridCraft",
-+        "About\nSheets" => "Over\nSheets",
-         "Share" => "Delen",
-         "Add Chart\nElement" => "Grafiekelement\ntoevoegen",
-         "Change\nChart Type" => "Ander\ngrafiektype",
-         "Switch\nRow/Column" => "Rij/kolom\nomwisselen",
-         "Select\nData" => "Gegevens\nselecteren",
-@@ -459,11 +459,11 @@ [greyward-presentation]
-         "Format Chart pane" => "Venster Grafiek opmaken",
-         "Format as Table" => "Opmaken als tabel",
-         "Hide Sheet" => "Blad verbergen",
-         "Hierarchy & more" => "Hiërarchie en meer",
-         "Highlighter" => "Markeerstift",
--        "How agents drive GridCraft (MCP / control channel)" => "Hoe agents GridCraft besturen (MCP / besturingskanaal)",
-+        "How agents drive Sheets (MCP / control channel)" => "Hoe agents Sheets besturen (MCP / besturingskanaal)",
-         "Import a text or CSV file" => "Een tekst- of CSV-bestand importeren",
-         "Insert\nSlicer" => "Gegevensfilter\ninvoegen",
-         "Insert Function (⇧F3)" => "Functie invoegen (⇧F3)",
-         "Insert Link" => "Link invoegen",
-         "Insert Sheet" => "Blad invoegen",
-diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
---- a/crates/ui-egui/src/i18n/pl.rs
-+++ b/crates/ui-egui/src/i18n/pl.rs
-@@ -226,11 +226,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Przeciągnij, aby zablokować kolumny",
-         "Drag to freeze rows" => "Przeciągnij, aby zablokować wiersze",
-         "Command\nPalette" => "Paleta\npoleceń",
-         "Agent\nControl" => "Sterowanie\nagentem",
-         "Action\nJournal" => "Dziennik\nakcji",
--        "About\nGridCraft" => "O programie\nGridCraft",
-+        "About\nSheets" => "O programie\nSheets",
-         "Share" => "Udostępnij",
-         "Add Chart\nElement" => "Dodaj element\nwykresu",
-         "Change\nChart Type" => "Zmień\ntyp wykresu",
-         "Switch\nRow/Column" => "Przełącz\nwiersz/kolumnę",
-         "Select\nData" => "Zaznacz\ndane",
-@@ -457,11 +457,11 @@ [greyward-presentation]
-         "Go To Special" => "Przechodzenie do (specjalnie)",
-         "Name Manager" => "Menedżer nazw",
-         "Conditional Formatting Rules Manager" => "Menedżer reguł formatowania warunkowego",
-         "Search Commands" => "Wyszukaj polecenia",
-         "Agent Control" => "Sterowanie agentem",
--        "About GridCraft" => "O programie GridCraft",
-+        "About Sheets" => "O programie Sheets",
-         "Insert Chart" => "Wstawianie wykresu",
-         "Select Data Source" => "Wybieranie źródła danych",
-         "Action Journal" => "Dziennik akcji",
-         "Macros" => "Makra",
-         "Workbook Statistics" => "Statystyki skoroszytu",
-@@ -884,11 +884,11 @@ [greyward-presentation]
-         "Format as Table" => "Formatuj jako tabelę",
-         "Hide" => "Ukryj",
-         "Hide Sheet" => "Ukryj arkusz",
-         "Hierarchy & more" => "Hierarchiczne i inne",
-         "Highlighter" => "Zakreślacz",
--        "How agents drive GridCraft (MCP / control channel)" => "Jak agenci sterują programem GridCraft (MCP / kanał sterowania)",
-+        "How agents drive Sheets (MCP / control channel)" => "Jak agenci sterują programem Sheets (MCP / kanał sterowania)",
-         "Import a text or CSV file" => "Importuj plik tekstowy lub CSV",
-         "Insert Function" => "Wstaw funkcję",
-         "Insert Function (⇧F3)" => "Wstaw funkcję (⇧F3)",
-         "Insert Link" => "Wstaw łącze",
-         "Insert Sheet" => "Wstaw arkusz",
-diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
---- a/crates/ui-egui/src/i18n/pt.rs
-+++ b/crates/ui-egui/src/i18n/pt.rs
-@@ -231,11 +231,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Arraste para congelar colunas",
-         "Drag to freeze rows" => "Arraste para congelar linhas",
-         "Command\nPalette" => "Paleta de\nComandos",
-         "Agent\nControl" => "Controle\ndo Agente",
-         "Action\nJournal" => "Registro\nde Ações",
--        "About\nGridCraft" => "Sobre o\nGridCraft",
-+        "About\nSheets" => "Sobre o\nSheets",
-         "Share" => "Compartilhar",
-         "Add Chart\nElement" => "Adicionar\nElemento de Gráfico",
-         "Change\nChart Type" => "Alterar\nTipo de Gráfico",
-         "Switch\nRow/Column" => "Alternar\nLinha/Coluna",
-         "Select\nData" => "Selecionar\nDados",
-@@ -489,11 +489,11 @@ [greyward-presentation]
-         "Go To Special" => "Ir para Especial",
-         "Name Manager" => "Gerenciador de Nomes",
-         "Conditional Formatting Rules Manager" => "Gerenciador de Regras de Formatação Condicional",
-         "Search Commands" => "Pesquisar Comandos",
-         "Agent Control" => "Controle por Agentes",
--        "About GridCraft" => "Sobre o GridCraft",
-+        "About Sheets" => "Sobre o Sheets",
-         "Insert Chart" => "Inserir Gráfico",
-         "Select Data Source" => "Selecionar Fonte de Dados",
-         "Action Journal" => "Registro de Ações",
-         "Macros" => "Macros",
-         "Workbook Statistics" => "Estatísticas da Pasta de Trabalho",
-@@ -916,11 +916,11 @@ [greyward-presentation]
-         "Format as Table" => "Formatar como Tabela",
-         "Hide" => "Ocultar",
-         "Hide Sheet" => "Ocultar Planilha",
-         "Hierarchy & more" => "Hierarquia e mais",
-         "Highlighter" => "Marca-texto",
--        "How agents drive GridCraft (MCP / control channel)" => "Como os agentes controlam o GridCraft (MCP / canal de controle)",
-+        "How agents drive Sheets (MCP / control channel)" => "Como os agentes controlam o Sheets (MCP / canal de controle)",
-         "Import a text or CSV file" => "Importar um arquivo de texto ou CSV",
-         "Insert Function" => "Inserir Função",
-         "Insert Function (⇧F3)" => "Inserir Função (⇧F3)",
-         "Insert Link" => "Inserir Link",
-         "Insert Sheet" => "Inserir Planilha",
-diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
---- a/crates/ui-egui/src/i18n/ro.rs
-+++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -233,11 +233,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Trageți pentru a îngheța coloane",
-         "Drag to freeze rows" => "Trageți pentru a îngheța rânduri",
-         "Command\nPalette" => "Paleta de\ncomenzi",
-         "Agent\nControl" => "Control prin\nagenți",
-         "Action\nJournal" => "Jurnal de\nacțiuni",
--        "About\nGridCraft" => "Despre\nGridCraft",
-+        "About\nSheets" => "Despre\nSheets",
-         "Share" => "Partajare",
-         "Add Chart\nElement" => "Adăugare element\nde diagramă",
-         "Change\nChart Type" => "Schimbare\ntip diagramă",
-         "Switch\nRow/Column" => "Comutare\nrând/coloană",
-         "Select\nData" => "Selectare\ndate",
-@@ -463,11 +463,11 @@ [greyward-presentation]
-         "Go To Special" => "Salt la special",
-         "Name Manager" => "Manager de nume",
-         "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
-         "Search Commands" => "Căutare comenzi",
-         "Agent Control" => "Control prin agenți",
--        "About GridCraft" => "Despre GridCraft",
-+        "About Sheets" => "Despre Sheets",
-         "Insert Chart" => "Inserare diagramă",
-         "Select Data Source" => "Selectare sursă de date",
-         "Action Journal" => "Jurnal de acțiuni",
-         "Macros" => "Macrocomenzi",
-         "Workbook Statistics" => "Statistici registru",
-@@ -890,11 +890,11 @@ [greyward-presentation]
-         "Format as Table" => "Formatare ca tabel",
-         "Hide" => "Ascundere",
-         "Hide Sheet" => "Ascundere foaie",
-         "Hierarchy & more" => "Ierarhie și altele",
-         "Highlighter" => "Marker",
--        "How agents drive GridCraft (MCP / control channel)" => "Cum controlează agenții GridCraft (MCP / canal de control)",
-+        "How agents drive Sheets (MCP / control channel)" => "Cum controlează agenții Sheets (MCP / canal de control)",
-         "Import a text or CSV file" => "Importă un fișier text sau CSV",
-         "Insert Function" => "Inserare funcție",
-         "Insert Function (⇧F3)" => "Inserare funcție (⇧F3)",
-         "Insert Link" => "Inserare link",
-         "Insert Sheet" => "Inserare foaie",
-diff --git a/crates/ui-egui/src/i18n/ru.rs b/crates/ui-egui/src/i18n/ru.rs
---- a/crates/ui-egui/src/i18n/ru.rs
-+++ b/crates/ui-egui/src/i18n/ru.rs
-@@ -235,11 +235,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Перетащите, чтобы закрепить столбцы",
-         "Drag to freeze rows" => "Перетащите, чтобы закрепить строки",
-         "Command\nPalette" => "Палитра\nкоманд",
-         "Agent\nControl" => "Управление\nагентом",
-         "Action\nJournal" => "Журнал\nдействий",
--        "About\nGridCraft" => "О\nGridCraft",
-+        "About\nSheets" => "О\nSheets",
-         "Share" => "Поделиться",
-         "Add Chart\nElement" => "Добавить элемент\nдиаграммы",
-         "Change\nChart Type" => "Изменить тип\nдиаграммы",
-         "Switch\nRow/Column" => "Поменять\nстроки/столбцы",
-         "Select\nData" => "Выбрать\nданные",
-@@ -358,11 +358,11 @@ [greyward-presentation]
-         "Export" => "Экспорт",
-         "Close" => "Закрыть",
-         "Options" => "Параметры",
-         "Account" => "Учетная запись",
-         "Product Information" => "Сведения о продукте",
--        "About GridCraft" => "О программе GridCraft",
-+        "About Sheets" => "О программе Sheets",
-         "Version" => "Версия",
-         "Platform" => "Платформа",
-         "Licence" => "Лицензия",
-         "Version, contributors and the AI models that helped" => "Версия, участники и модели ИИ, которые помогали",
-         "Blank workbook" => "Пустая книга",
-diff --git a/crates/ui-egui/src/i18n/sr.rs b/crates/ui-egui/src/i18n/sr.rs
---- a/crates/ui-egui/src/i18n/sr.rs
-+++ b/crates/ui-egui/src/i18n/sr.rs
-@@ -238,11 +238,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Prevuci da zamrzneš kolone",
-         "Drag to freeze rows" => "Prevuci da zamrzneš redove",
-         "Command\nPalette" => "Paleta\nkomandi",
-         "Agent\nControl" => "Kontrola\nagenta",
-         "Action\nJournal" => "Dnevnik\nradnji",
--        "About\nGridCraft" => "O programu\nGridCraft",
-+        "About\nSheets" => "O programu\nSheets",
-         "Share" => "Deli",
-         "Add Chart\nElement" => "Dodaj element\ngrafikona",
-         "Change\nChart Type" => "Promeni\ntip grafikona",
-         "Switch\nRow/Column" => "Zameni\nred/kolonu",
-         "Select\nData" => "Izaberi\npodatke",
-@@ -349,11 +349,11 @@ [greyward-presentation]
-         "Export" => "Izvezi",
-         "Close" => "Zatvori",
-         "Options" => "Opcije",
-         "Account" => "Nalog",
-         "Product Information" => "Informacije o proizvodu",
--        "About GridCraft" => "O programu GridCraft",
-+        "About Sheets" => "O programu Sheets",
-         "Version" => "Verzija",
-         "Platform" => "Platforma",
-         "Licence" => "Licenca",
-         "Version, contributors and the AI models that helped" => "Verzija, saradnici i AI modeli koji su pomogli",
-         "Blank workbook" => "Prazna radna sveska",
-diff --git a/crates/ui-egui/src/i18n/tr.rs b/crates/ui-egui/src/i18n/tr.rs
---- a/crates/ui-egui/src/i18n/tr.rs
-+++ b/crates/ui-egui/src/i18n/tr.rs
-@@ -343,11 +343,11 @@ [greyward-presentation]
-         "Dark Mode" => "Koyu Mod",
-         "Interface language" => "Arayüz dili",
-         "Command\nPalette" => "Komut\nPaleti",
-         "Agent\nControl" => "Ajan\nKontrolü",
-         "Action\nJournal" => "İşlem\nGünlüğü",
--        "About\nGridCraft" => "GridCraft\nHakkında",
-+        "About\nSheets" => "Sheets\nHakkında",
-         "Share" => "Paylaş",
-         "Add Chart\nElement" => "Grafik Öğesi\nEkle",
-         "Change\nChart Type" => "Grafik Türünü\nDeğiştir",
-         "Switch\nRow/Column" => "Satır/Sütun\nDeğiştir",
-         "Data Labels: None" => "Veri Etiketleri: Yok",
-diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
---- a/crates/ui-egui/src/i18n/uk.rs
-+++ b/crates/ui-egui/src/i18n/uk.rs
-@@ -228,11 +228,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Перетягніть, щоб закріпити стовпці",
-         "Drag to freeze rows" => "Перетягніть, щоб закріпити рядки",
-         "Command\nPalette" => "Палітра\nкоманд",
-         "Agent\nControl" => "Керування\nагентом",
-         "Action\nJournal" => "Журнал\nдій",
--        "About\nGridCraft" => "Про\nGridCraft",
-+        "About\nSheets" => "Про\nSheets",
-         "Share" => "Поділитися",
-         "Add Chart\nElement" => "Додати елемент\nдіаграми",
-         "Change\nChart Type" => "Змінити тип\nдіаграми",
-         "Switch\nRow/Column" => "Поміняти\nрядки/стовпці",
-         "Select\nData" => "Вибрати\nдані",
-@@ -461,11 +461,11 @@ [greyward-presentation]
-         "Go To Special" => "Go To Special",
-         "Name Manager" => "Name Manager",
-         "Conditional Formatting Rules Manager" => "Conditional Formatting Rules Manager",
-         "Search Commands" => "Search Commands",
-         "Agent Control" => "Agent Control",
--        "About GridCraft" => "About GridCraft",
-+        "About Sheets" => "About Sheets",
-         "Insert Chart" => "Insert Chart",
-         "Select Data Source" => "Select Data Source",
-         "Action Journal" => "Action Journal",
-         "Macros" => "Macros",
-         "Workbook Statistics" => "Workbook Statistics",
-@@ -887,11 +887,11 @@ [greyward-presentation]
-         "Format as Table" => "Format as Table",
-         "Hide" => "Hide",
-         "Hide Sheet" => "Hide Sheet",
-         "Hierarchy & more" => "Hierarchy & more",
-         "Highlighter" => "Highlighter",
--        "How agents drive GridCraft (MCP / control channel)" => "How agents drive GridCraft (MCP / control channel)",
-+        "How agents drive Sheets (MCP / control channel)" => "How agents drive Sheets (MCP / control channel)",
-         "Import a text or CSV file" => "Import a text or CSV file",
-         "Insert Function" => "Insert Function",
-         "Insert Function (⇧F3)" => "Insert Function (⇧F3)",
-         "Insert Link" => "Insert Link",
-         "Insert Sheet" => "Insert Sheet",
-diff --git a/crates/ui-egui/src/i18n/vi.rs b/crates/ui-egui/src/i18n/vi.rs
---- a/crates/ui-egui/src/i18n/vi.rs
-+++ b/crates/ui-egui/src/i18n/vi.rs
-@@ -242,11 +242,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "Kéo để cố định cột",
-         "Drag to freeze rows" => "Kéo để cố định hàng",
-         "Command\nPalette" => "Bảng\nlệnh",
-         "Agent\nControl" => "Điều khiển\nagent",
-         "Action\nJournal" => "Nhật ký\nthao tác",
--        "About\nGridCraft" => "Giới thiệu\nGridCraft",
-+        "About\nSheets" => "Giới thiệu\nSheets",
-         "Share" => "Chia sẻ",
-         "Add Chart\nElement" => "Thêm thành phần\nbiểu đồ",
-         "Change\nChart Type" => "Đổi kiểu\nbiểu đồ",
-         "Switch\nRow/Column" => "Đổi\nhàng/cột",
-         "Select\nData" => "Chọn\ndữ liệu",
-diff --git a/crates/ui-egui/src/i18n/zh.rs b/crates/ui-egui/src/i18n/zh.rs
---- a/crates/ui-egui/src/i18n/zh.rs
-+++ b/crates/ui-egui/src/i18n/zh.rs
-@@ -235,11 +235,11 @@ [greyward-presentation]
-         "Drag to freeze columns" => "拖动以冻结列",
-         "Drag to freeze rows" => "拖动以冻结行",
-         "Command\nPalette" => "命令\n面板",
-         "Agent\nControl" => "智能体\n控制",
-         "Action\nJournal" => "操作\n日志",
--        "About\nGridCraft" => "关于\nGridCraft",
-+        "About\nSheets" => "关于\nSheets",
-         "Share" => "分享",
-         "Add Chart\nElement" => "添加图表\n元素",
-         "Change\nChart Type" => "更改\n图表类型",
-         "Switch\nRow/Column" => "切换\n行/列",
-         "Select\nData" => "选择\n数据",
-@@ -356,11 +356,11 @@ [greyward-presentation]
-         "Export" => "导出",
-         "Close" => "关闭",
-         "Options" => "选项",
-         "Account" => "账户",
-         "Product Information" => "产品信息",
--        "About GridCraft" => "关于 GridCraft",
-+        "About Sheets" => "关于 Sheets",
-         "Version" => "版本",
-         "Platform" => "平台",
-         "Licence" => "许可证",
-         "Version, contributors and the AI models that helped" => "版本、贡献者以及参与协助的 AI 模型",
-         "Blank workbook" => "空白工作簿",
-diff --git a/crates/ui-egui/src/ribbon/automate.rs b/crates/ui-egui/src/ribbon/automate.rs
---- a/crates/ui-egui/src/ribbon/automate.rs
-+++ b/crates/ui-egui/src/ribbon/automate.rs
-@@ -73,21 +73,21 @@ [greyward-presentation]
-     let __k = big_button(ui, Icon::Script, "Command\nPalette", "Search and run any command", false);
-     control_keytip(app, ui, &__k, "commandSearch");
-     if __k.clicked() {
-         app.open_dialog("commandSearch", json!({}));
-     }
--    let __k = big_button(ui, Icon::Script, "Agent\nControl", "How agents drive GridCraft (MCP / control channel)", false);
-+    let __k = big_button(ui, Icon::Script, "Agent\nControl", "How agents drive Sheets (MCP / control channel)", false);
-     control_keytip(app, ui, &__k, "agents");
-     if __k.clicked() {
-         app.open_dialog("agents", json!({}));
-     }
-     let __k = big_button(ui, Icon::Script, "Action\nJournal", "Every command run in this session (replayable)", false);
-     control_keytip(app, ui, &__k, "journal");
-     if __k.clicked() {
-         app.open_dialog("journal", json!({}));
-     }
--    let __k = big_button(ui, Icon::Script, "Check for\nUpdates…", "Look for a newer GridCraft release", false);
-+    let __k = big_button(ui, Icon::Script, "Check for\nUpdates…", "Look for a newer Sheets release", false);
-     control_keytip(app, ui, &__k, "checkForUpdates");
-     if __k.clicked() {
-         app.run_or_alert("app.checkForUpdates", json!({}));
-     }
-     let __k = big_button(ui, Icon::Script, "About\nGridCraft", "Version, contributors and the AI models that helped", false);
-diff --git a/apps/gridcraft/src/native_menu.rs b/apps/gridcraft/src/native_menu.rs
---- a/apps/gridcraft/src/native_menu.rs
-+++ b/apps/gridcraft/src/native_menu.rs
-@@ -182,11 +182,11 @@ [greyward-presentation]
-             "Help",
-             vec![
-                 ("Check for Updates…", "app.checkForUpdates", None),
-                 ("Agent Control (MCP)…", "dialog:agents", None),
-                 ("Contributors…", "dialog:about:Contributors", None),
--                ("GridCraft on getartcraft.com", "url:https://getartcraft.com/apps/gridcraft", None),
-+                ("Sheets on getartcraft.com", "url:https://getartcraft.com/apps/gridcraft", None),
-                 ("Join the ArtCraft Discord…", "url:https://discord.gg/artcraft", None),
-             ],
-         ),
-     ]
- }
-@@ -220,22 +220,22 @@ [greyward-presentation]
- }
- 
- impl NativeMenu {
-     pub fn install(ctx: &egui::Context) -> NativeMenu {
-         let menu = Menu::new();
--        let app_menu = Submenu::new("GridCraft", true);
--        let about = MenuItem::with_id("dialog:about", "About GridCraft", true, None);
-+        let app_menu = Submenu::new("Sheets", true);
-+        let about = MenuItem::with_id("dialog:about", "About Sheets", true, None);
-         let _ = app_menu.append_items(&[
-             &about,
-             &PredefinedMenuItem::separator(),
-             &PredefinedMenuItem::services(None),
-             &PredefinedMenuItem::separator(),
-             &PredefinedMenuItem::hide(None),
-             &PredefinedMenuItem::hide_others(None),
-             &PredefinedMenuItem::show_all(None),
-             &PredefinedMenuItem::separator(),
--            &MenuItem::with_id(QUIT, "Quit GridCraft", true, Accelerator::from_str("CMD+Q").ok()),
-+            &MenuItem::with_id(QUIT, "Quit Sheets", true, Accelerator::from_str("CMD+Q").ok()),
-         ]);
-         let _ = menu.append(&app_menu);
-         let mut theme_items = Vec::new();
-         let mut window_menu = None;
-         for (title, entries) in tree() {
-diff --git a/apps/gridcraft/src/print.rs b/apps/gridcraft/src/print.rs
---- a/apps/gridcraft/src/print.rs
-+++ b/apps/gridcraft/src/print.rs
-@@ -41,11 +41,11 @@ [greyward-presentation]
-                     Duplex::ShortEdge => craft_print::Duplex::ShortEdge,
-                     Duplex::Off => craft_print::Duplex::Off,
-                 }),
-                 grayscale: settings.grayscale,
-                 scaling: craft_print::Scaling::ShrinkToFit,
--                title: "GridCraft document".into(),
-+                title: "Sheets document".into(),
-                 ..Default::default()
-             };
-             let _ = sender.send(craft_print::submit(&bytes, &job).map_err(|error| error.to_string()));
-         });
-         if let Ok(worker) = worker {
 diff --git a/crates/ui-egui/src/channel.rs b/crates/ui-egui/src/channel.rs
 --- a/crates/ui-egui/src/channel.rs
 +++ b/crates/ui-egui/src/channel.rs
@@ -1220,11 +329,580 @@ diff --git a/crates/ui-egui/src/channel.rs b/crates/ui-egui/src/channel.rs
 -pub const APP_ID: &str = "ai.storyteller.gridcraft";
 +pub const APP_ID: &str = "systems.mantis.greyward.Sheets";
  /// The nightly window id and Windows AUMID.
-@@ -57,3 +57,3 @@ [greyward-presentation]
+@@ -57,3 +57,3 @@
      match channel {
 -        Channel::Stable => "GridCraft",
 +        Channel::Stable => "Sheets",
          Channel::NightlyV1 => "GridCraft Nightly",
+@@ -107,10 +107,5 @@
+ 
+-/// A window title that names the channel whenever a document is shown in it. A stable window keeps
+-/// exactly the title it always had; a nightly one appends its channel, so two windows on the same
+-/// workbook are never mistaken for each other in the taskbar or the window menu.
++/// Keep the same document / application order in the switcher and in every native frame.
+ pub fn window_title_for(channel: Channel, base: &str) -> String {
+-    match channel {
+-        Channel::Stable => base.to_string(),
+-        Channel::NightlyV1 => format!("{base} \u{2014} {}", name_for(channel)),
+-    }
++    if base.is_empty() { name_for(channel).to_owned() } else { format!("{base} — {}", name_for(channel)) }
+ }
+@@ -127,3 +122,3 @@
+     fn the_two_channels_have_distinct_ids_and_names() {
+-        assert_eq!(id_for(Channel::Stable), "ai.storyteller.gridcraft");
++        assert_eq!(id_for(Channel::Stable), "systems.mantis.greyward.Sheets");
+         assert_eq!(id_for(Channel::NightlyV1), "ai.storyteller.gridcraft.nightly-v1");
+@@ -134,3 +129,3 @@
+         assert_ne!(NIGHTLY_PACKAGE_ID, id_for(Channel::Stable));
+-        assert_eq!(name_for(Channel::Stable), "GridCraft");
++        assert_eq!(name_for(Channel::Stable), "Sheets");
+         assert_eq!(name_for(Channel::NightlyV1), "GridCraft Nightly");
+@@ -141,5 +136,6 @@
+     #[test]
+-    fn stable_titles_and_version_are_unchanged() {
+-        for base in ["Book1", "Book1 — Edited", "", "sales.xlsx"] {
+-            assert_eq!(window_title_for(Channel::Stable, base), base);
++    fn stable_titles_identify_sheets_and_preserve_version() {
++        assert_eq!(window_title_for(Channel::Stable, ""), "Sheets");
++        for base in ["Book1", "Book1 •", "sales.xlsx"] {
++            assert_eq!(window_title_for(Channel::Stable, base), format!("{base} — Sheets"));
+         }
+@@ -152,3 +148,3 @@
+         assert_eq!(window_title_for(Channel::NightlyV1, "Book1"), "Book1 \u{2014} GridCraft Nightly");
+-        assert_eq!(window_title_for(Channel::NightlyV1, ""), " \u{2014} GridCraft Nightly");
++        assert_eq!(window_title_for(Channel::NightlyV1, ""), "GridCraft Nightly");
+         let nightly = "0.19.1-nightly.20261124.7.1.gabcdef012345";
+diff --git a/crates/ui-egui/src/craft_fonts_policy.rs b/crates/ui-egui/src/craft_fonts_policy.rs
+--- a/crates/ui-egui/src/craft_fonts_policy.rs
++++ b/crates/ui-egui/src/craft_fonts_policy.rs
+@@ -128,3 +128,3 @@ [greyward-presentation]
+         } else if REQUIRED_FACES.iter().chain(CHINESE_FACES.iter()).any(|(family, _, _)| *family == row.family) {
+-            return Err(format!("{} has an unexpected style {:?}; GridCraft only permits the exact required faces", row.family, row.style));
++            return Err(format!("{} has an unexpected style {:?}; Sheets only permits the exact required faces", row.family, row.style));
+         }
+diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
+--- a/crates/ui-egui/src/dialogs/about.rs
++++ b/crates/ui-egui/src/dialogs/about.rs
+@@ -23,3 +23,3 @@ [greyward-presentation]
+             ui.add_space(4.0);
+-            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
++            ui.label("GREYWARD Sheets is based on GridCraft by the ArtCraft team.");
+             ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
+diff --git a/crates/ui-egui/src/dialogs/show.rs b/crates/ui-egui/src/dialogs/show.rs
+--- a/crates/ui-egui/src/dialogs/show.rs
++++ b/crates/ui-egui/src/dialogs/show.rs
+@@ -180,2 +180,3 @@ [greyward-presentation]
+         "zoom" => 220.0,
++        "saveChanges" => 440.0,
+         "pasteSpecial" => 480.0,
+@@ -194,2 +195,3 @@ [greyward-presentation]
+     let window = match d.name.as_str() {
++        "saveChanges" => window.frame(egui::Frame::window(&ctx.global_style()).inner_margin(12)),
+         "insertPicture" => window.default_height(240.0),
+@@ -234,3 +236,3 @@ [greyward-presentation]
+                 "agents" => {
+-                    ui.label("GridCraft is fully drivable by agents. Every menu item, button and gesture is a command:");
++                    ui.label("Sheets is fully drivable by agents. Every menu item, button and gesture is a command:");
+                     ui.add_space(4.0);
+@@ -364,12 +366,25 @@ [greyward-presentation]
+                 "saveChanges" => {
+-                    ui.label(format!("Do you want to save the changes you made to {}?", d.values.get("title").and_then(Json::as_str).unwrap_or("this workbook")));
++                    use crate::SaveAnswer::{Cancel, DontSave, Save};
++                    let lang = app.ui.language;
++                    let t = crate::theme::Tokens::get(ui.ctx());
++                    let title = d.values.get("title").and_then(Json::as_str).unwrap_or("this workbook");
++                    ui.label(lang.tr_fill("Do you want to save the changes you made to {title}?", &[("title", title)]));
+                     let quitting = d.values.get("quit").and_then(Json::as_bool) == Some(true);
++                    ui.add_space(12.0);
+                     ui.horizontal(|ui| {
+-                        for (label, answer) in
+-                            [("Don't Save", crate::SaveAnswer::DontSave), ("Cancel", crate::SaveAnswer::Cancel), ("Save", crate::SaveAnswer::Save)]
+-                        {
+-                            if ui.button(label).clicked() && app.answer_save_changes(answer, quitting, ui.ctx()) {
+-                                open = false;
++                        let row = egui::Layout::right_to_left(egui::Align::Center).with_main_wrap(true);
++                        ui.with_layout(row, |ui| {
++                            for (label, answer) in [("Save", Save), ("Cancel", Cancel), ("Don't Save", DontSave)] {
++                                let label = lang.tr(label);
++                                let button = if answer == Save {
++                                    egui::Button::new(egui::RichText::new(label).color(t.on_accent)).fill(t.accent)
++                                } else {
++                                    egui::Button::new(label)
++                                };
++                                let response = ui.add(button.min_size(vec2(84.0, 28.0)).corner_radius(6));
++                                if response.clicked() && app.answer_save_changes(answer, quitting, ui.ctx()) {
++                                    open = false;
++                                }
+                             }
+-                        }
++                        });
+                     });
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -1039,3 +1039,3 @@ [greyward-presentation]
+             "about" => {
+-                let mut d = Dialog::custom("about", "About GridCraft", json!({}));
++                let mut d = Dialog::custom("about", "About Sheets", json!({}));
+                 d.tab = match p("tab").as_str() {
+@@ -1142,3 +1142,3 @@ [greyward-presentation]
+             "saveChanges" => Dialog::custom("saveChanges", "Save Changes?", json!({"title": p("title"), "quit": p("quit")})),
+-            "start" => Dialog::custom("start", "GridCraft", json!({})),
++            "start" => Dialog::custom("start", "Sheets", json!({})),
+             "comments" => {
+diff --git a/crates/ui-egui/src/doc_windows.rs b/crates/ui-egui/src/doc_windows.rs
+--- a/crates/ui-egui/src/doc_windows.rs
++++ b/crates/ui-egui/src/doc_windows.rs
+@@ -257,4 +257,3 @@ [greyward-presentation]
+     let dirty = app.session.window(window).and_then(|w| app.session.documents().iter().find(|d| d.uid == w.doc_uid)).is_some_and(|d| d.is_dirty());
+-    let title = if dirty { format!("{title} — Edited") } else { title };
+-    // Nightly says which channel the window belongs to; stable titles are unchanged.
++    let title = if dirty { format!("{title} •") } else { title };
+     crate::channel::window_title(&title)
+diff --git a/crates/ui-egui/src/formula_bar.rs b/crates/ui-egui/src/formula_bar.rs
+--- a/crates/ui-egui/src/formula_bar.rs
++++ b/crates/ui-egui/src/formula_bar.rs
+@@ -420,3 +420,3 @@ [greyward-presentation]
+                 if let Err(e) = r {
+-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++                    app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+                 }
+diff --git a/crates/ui-egui/src/framework.rs b/crates/ui-egui/src/framework.rs
+--- a/crates/ui-egui/src/framework.rs
++++ b/crates/ui-egui/src/framework.rs
+@@ -33,3 +33,3 @@
+ /// The id every OS window of the app carries, as the main window's builder sets it.
+-const APP_ID: &str = "ai.storyteller.gridcraft";
++const APP_ID: &str = crate::channel::APP_ID;
+ 
+@@ -101,3 +101,10 @@
+         let mode = if self.effective_dark { craft_theme::Mode::Dark } else { craft_theme::Mode::Light };
+-        let mut root = RootEnv::new().mode(mode).scale(Scale::new(self.ui.zoom_factor()));
++        let mut root = crate::greyward::apply(RootEnv::new().mode(mode).scale(Scale::new(self.ui.zoom_factor())));
++        static SIZES: OnceLock<Arc<craft_theme::AppSizes>> = OnceLock::new();
++        root.sizes = Arc::clone(SIZES.get_or_init(|| {
++            let mut sizes = craft_theme::AppSizes::default();
++            sizes.all.insert("typography.display.size".into(), craft_theme::SizeValue::Number(26.0));
++            sizes.all.insert("typography.display.line_height".into(), craft_theme::SizeValue::Number(32.0));
++            Arc::new(sizes)
++        }));
+         // GridCraft's rule for every text field, the framework's ones included (the print page's Copies): Escape
+diff --git a/crates/ui-egui/src/grid/interact.rs b/crates/ui-egui/src/grid/interact.rs
+--- a/crates/ui-egui/src/grid/interact.rs
++++ b/crates/ui-egui/src/grid/interact.rs
+@@ -625,3 +625,3 @@ [greyward-presentation]
+                 Err(e) => {
+-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++                    app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+                     return true;
+@@ -861,3 +861,3 @@ [greyward-presentation]
+                         Ok(_) => set_fill_tag(app, src, t),
+-                        Err(e) => app.message = Some(("GridCraft".into(), crate::clean_error(&e))),
++                        Err(e) => app.message = Some(("Sheets".into(), crate::clean_error(&e))),
+                     }
+@@ -934,3 +934,3 @@ [greyward-presentation]
+         {
+-            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++            app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+         }
+diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
+--- a/crates/ui-egui/src/grid/menus.rs
++++ b/crates/ui-egui/src/grid/menus.rs
+@@ -362,3 +362,3 @@ [greyward-presentation]
+             app.grid.fill_tag = None;
+-            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++            app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+             return;
+@@ -369,3 +369,3 @@ [greyward-presentation]
+                 app.grid.fill_tag = None;
+-                app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++                app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+             }
+@@ -398,3 +398,3 @@ [greyward-presentation]
+                     } else if let Err(e) = app.run("edit.autoFill", json!({"source": src.a1(), "target": target.a1(), "mode": mode})) {
+-                        app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
++                        app.message = Some(("Sheets".into(), crate::clean_error(&e)));
+                     }
+diff --git a/crates/ui-egui/src/i18n/cs.rs b/crates/ui-egui/src/i18n/cs.rs
+--- a/crates/ui-egui/src/i18n/cs.rs
++++ b/crates/ui-egui/src/i18n/cs.rs
+@@ -289,3 +289,3 @@ [greyward-presentation]
+         "Product Information" => "Informace o produktu",
+-        "About GridCraft" => "O aplikaci GridCraft",
++        "About Sheets" => "O aplikaci Sheets",
+         "Version" => "Verze",
+@@ -391,3 +391,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Deník\nakcí",
+-        "About\nGridCraft" => "O aplikaci\nGridCraft",
++        "About\nSheets" => "O aplikaci\nSheets",
+         "Share" => "Sdílet",
+@@ -515,3 +515,3 @@ [greyward-presentation]
+         "Highlighter" => "Zvýrazňovač",
+-        "How agents drive GridCraft (MCP / control channel)" => "Jak agenti ovládají GridCraft (MCP / řídicí kanál)",
++        "How agents drive Sheets (MCP / control channel)" => "Jak agenti ovládají Sheets (MCP / řídicí kanál)",
+         "Import a text or CSV file" => "Importovat textový soubor nebo CSV",
+diff --git a/crates/ui-egui/src/i18n/de.rs b/crates/ui-egui/src/i18n/de.rs
+--- a/crates/ui-egui/src/i18n/de.rs
++++ b/crates/ui-egui/src/i18n/de.rs
+@@ -305,3 +305,3 @@ [greyward-presentation]
+         "Product Information" => "Produktinformationen",
+-        "About GridCraft" => "Info zu GridCraft",
++        "About Sheets" => "Info zu Sheets",
+         "Version" => "Version",
+@@ -408,3 +408,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Aktions-\nprotokoll",
+-        "About\nGridCraft" => "Über\nGridCraft",
++        "About\nSheets" => "Über\nSheets",
+         "Share" => "Teilen",
+diff --git a/crates/ui-egui/src/i18n/el.rs b/crates/ui-egui/src/i18n/el.rs
+--- a/crates/ui-egui/src/i18n/el.rs
++++ b/crates/ui-egui/src/i18n/el.rs
+@@ -354,3 +354,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Ιστορικό\nενεργειών",
+-        "About\nGridCraft" => "Πληροφορίες για\nτο GridCraft",
++        "About\nSheets" => "Πληροφορίες για\nτο Sheets",
+         "Share" => "Κοινή χρήση",
+@@ -503,3 +503,3 @@ [greyward-presentation]
+         "Highlighter" => "Εργαλείο επισήμανσης",
+-        "How agents drive GridCraft (MCP / control channel)" => "Πώς οι πράκτορες χειρίζονται το GridCraft (MCP / κανάλι ελέγχου)",
++        "How agents drive Sheets (MCP / control channel)" => "Πώς οι πράκτορες χειρίζονται το Sheets (MCP / κανάλι ελέγχου)",
+         "Import a text or CSV file" => "Εισαγωγή αρχείου κειμένου ή CSV",
+@@ -614,3 +614,3 @@ [greyward-presentation]
+         "Agent Control" => "Έλεγχος πρακτόρων",
+-        "About GridCraft" => "Πληροφορίες για το GridCraft",
++        "About Sheets" => "Πληροφορίες για το Sheets",
+         "Insert Chart" => "Εισαγωγή γραφήματος",
+diff --git a/crates/ui-egui/src/i18n/es.rs b/crates/ui-egui/src/i18n/es.rs
+--- a/crates/ui-egui/src/i18n/es.rs
++++ b/crates/ui-egui/src/i18n/es.rs
+@@ -294,3 +294,3 @@ [greyward-presentation]
+         "Product Information" => "Información del producto",
+-        "About GridCraft" => "Acerca de GridCraft",
++        "About Sheets" => "Acerca de Sheets",
+         "Version" => "Versión",
+@@ -395,3 +395,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Registro\nde acciones",
+-        "About\nGridCraft" => "Acerca de\nGridCraft",
++        "About\nSheets" => "Acerca de\nSheets",
+         "Share" => "Compartir",
+diff --git a/crates/ui-egui/src/i18n/fr.rs b/crates/ui-egui/src/i18n/fr.rs
+--- a/crates/ui-egui/src/i18n/fr.rs
++++ b/crates/ui-egui/src/i18n/fr.rs
+@@ -268,3 +268,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Journal des\nactions",
+-        "About\nGridCraft" => "À propos de\nGridCraft",
++        "About\nSheets" => "À propos de\nSheets",
+         "Share" => "Partager",
+@@ -374,2 +374,6 @@ [greyward-presentation]
+         "Save" => "Enregistrer",
++        "Save Changes?" => "Enregistrer les modifications ?",
++        "Do you want to save the changes you made to {title}?" => "Voulez-vous enregistrer les modifications apportées à « {title} » ?",
++        "Don't Save" => "Ne pas enregistrer",
++        "Cancel" => "Annuler",
+         "Save As" => "Enregistrer sous",
+@@ -383,3 +387,3 @@ [greyward-presentation]
+         "Product Information" => "Informations sur le produit",
+-        "About GridCraft" => "À propos de GridCraft",
++        "About Sheets" => "À propos de Sheets",
+         "Version" => "Version",
+diff --git a/crates/ui-egui/src/i18n/it.rs b/crates/ui-egui/src/i18n/it.rs
+--- a/crates/ui-egui/src/i18n/it.rs
++++ b/crates/ui-egui/src/i18n/it.rs
+@@ -252,3 +252,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Registro\nazioni",
+-        "About\nGridCraft" => "Informazioni su\nGridCraft",
++        "About\nSheets" => "Informazioni su\nSheets",
+         "Share" => "Condividi",
+@@ -493,3 +493,3 @@ [greyward-presentation]
+         "Agent Control" => "Controllo agenti",
+-        "About GridCraft" => "Informazioni su GridCraft",
++        "About Sheets" => "Informazioni su Sheets",
+         "Insert Chart" => "Inserisci grafico",
+@@ -941,3 +941,3 @@ [greyward-presentation]
+         "Highlighter" => "Evidenziatore",
+-        "How agents drive GridCraft (MCP / control channel)" => "Come gli agenti controllano GridCraft (MCP / canale di controllo)",
++        "How agents drive Sheets (MCP / control channel)" => "Come gli agenti controllano Sheets (MCP / canale di controllo)",
+         "Import a text or CSV file" => "Importa un file di testo o CSV",
+diff --git a/crates/ui-egui/src/i18n/ja.rs b/crates/ui-egui/src/i18n/ja.rs
+--- a/crates/ui-egui/src/i18n/ja.rs
++++ b/crates/ui-egui/src/i18n/ja.rs
+@@ -259,3 +259,3 @@ [greyward-presentation]
+     ("Action\nJournal", "操作ジャーナル"),
+-    ("About\nGridCraft", "GridCraft について"),
++    ("About\nSheets", "Sheets について"),
+     ("Share", "共有"),
+@@ -510,3 +510,3 @@ [greyward-presentation]
+     ("Agent Control", "エージェント制御"),
+-    ("About GridCraft", "GridCraft について"),
++    ("About Sheets", "Sheets について"),
+     ("Insert Chart", "グラフの挿入"),
+@@ -962,3 +962,3 @@ [greyward-presentation]
+     ("Highlighter", "蛍光ペン"),
+-    ("How agents drive GridCraft (MCP / control channel)", "エージェントによる GridCraft の操作 (MCP / 制御チャネル)"),
++    ("How agents drive Sheets (MCP / control channel)", "エージェントによる Sheets の操作 (MCP / 制御チャネル)"),
+     ("Import a text or CSV file", "テキストまたは CSV ファイルのインポート"),
+diff --git a/crates/ui-egui/src/i18n/ko.rs b/crates/ui-egui/src/i18n/ko.rs
+--- a/crates/ui-egui/src/i18n/ko.rs
++++ b/crates/ui-egui/src/i18n/ko.rs
+@@ -253,3 +253,3 @@ [greyward-presentation]
+         "Action\nJournal" => "작업\n기록",
+-        "About\nGridCraft" => "GridCraft\n정보",
++        "About\nSheets" => "Sheets\n정보",
+         "Share" => "공유",
+@@ -383,3 +383,3 @@ [greyward-presentation]
+         "Product Information" => "제품 정보",
+-        "About GridCraft" => "GridCraft 정보",
++        "About Sheets" => "Sheets 정보",
+         "Version" => "버전",
+diff --git a/crates/ui-egui/src/i18n/nl.rs b/crates/ui-egui/src/i18n/nl.rs
+--- a/crates/ui-egui/src/i18n/nl.rs
++++ b/crates/ui-egui/src/i18n/nl.rs
+@@ -259,3 +259,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Actie-\nlogboek",
+-        "About\nGridCraft" => "Over\nGridCraft",
++        "About\nSheets" => "Over\nSheets",
+         "Share" => "Delen",
+@@ -488,3 +488,3 @@ [greyward-presentation]
+         "Highlighter" => "Markeerstift",
+-        "How agents drive GridCraft (MCP / control channel)" => "Hoe agents GridCraft besturen (MCP / besturingskanaal)",
++        "How agents drive Sheets (MCP / control channel)" => "Hoe agents Sheets besturen (MCP / besturingskanaal)",
+         "Import a text or CSV file" => "Een tekst- of CSV-bestand importeren",
+diff --git a/crates/ui-egui/src/i18n/pl.rs b/crates/ui-egui/src/i18n/pl.rs
+--- a/crates/ui-egui/src/i18n/pl.rs
++++ b/crates/ui-egui/src/i18n/pl.rs
+@@ -246,3 +246,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Dziennik\nakcji",
+-        "About\nGridCraft" => "O programie\nGridCraft",
++        "About\nSheets" => "O programie\nSheets",
+         "Share" => "Udostępnij",
+@@ -484,3 +484,3 @@ [greyward-presentation]
+         "Agent Control" => "Sterowanie agentem",
+-        "About GridCraft" => "O programie GridCraft",
++        "About Sheets" => "O programie Sheets",
+         "Insert Chart" => "Wstawianie wykresu",
+@@ -929,3 +929,3 @@ [greyward-presentation]
+         "Highlighter" => "Zakreślacz",
+-        "How agents drive GridCraft (MCP / control channel)" => "Jak agenci sterują programem GridCraft (MCP / kanał sterowania)",
++        "How agents drive Sheets (MCP / control channel)" => "Jak agenci sterują programem Sheets (MCP / kanał sterowania)",
+         "Import a text or CSV file" => "Importuj plik tekstowy lub CSV",
+diff --git a/crates/ui-egui/src/i18n/pt.rs b/crates/ui-egui/src/i18n/pt.rs
+--- a/crates/ui-egui/src/i18n/pt.rs
++++ b/crates/ui-egui/src/i18n/pt.rs
+@@ -253,3 +253,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Registro\nde Ações",
+-        "About\nGridCraft" => "Sobre o\nGridCraft",
++        "About\nSheets" => "Sobre o\nSheets",
+         "Share" => "Compartilhar",
+@@ -520,3 +520,3 @@ [greyward-presentation]
+         "Agent Control" => "Controle por Agentes",
+-        "About GridCraft" => "Sobre o GridCraft",
++        "About Sheets" => "Sobre o Sheets",
+         "Insert Chart" => "Inserir Gráfico",
+@@ -968,3 +968,3 @@ [greyward-presentation]
+         "Highlighter" => "Marca-texto",
+-        "How agents drive GridCraft (MCP / control channel)" => "Como os agentes controlam o GridCraft (MCP / canal de controle)",
++        "How agents drive Sheets (MCP / control channel)" => "Como os agentes controlam o Sheets (MCP / canal de controle)",
+         "Import a text or CSV file" => "Importar um arquivo de texto ou CSV",
+diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
+--- a/crates/ui-egui/src/i18n/ro.rs
++++ b/crates/ui-egui/src/i18n/ro.rs
+@@ -253,3 +253,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Jurnal de\nacțiuni",
+-        "About\nGridCraft" => "Despre\nGridCraft",
++        "About\nSheets" => "Despre\nSheets",
+         "Share" => "Partajare",
+@@ -490,3 +490,3 @@ [greyward-presentation]
+         "Agent Control" => "Control prin agenți",
+-        "About GridCraft" => "Despre GridCraft",
++        "About Sheets" => "Despre Sheets",
+         "Insert Chart" => "Inserare diagramă",
+@@ -935,3 +935,3 @@ [greyward-presentation]
+         "Highlighter" => "Marker",
+-        "How agents drive GridCraft (MCP / control channel)" => "Cum controlează agenții GridCraft (MCP / canal de control)",
++        "How agents drive Sheets (MCP / control channel)" => "Cum controlează agenții Sheets (MCP / canal de control)",
+         "Import a text or CSV file" => "Importă un fișier text sau CSV",
+diff --git a/crates/ui-egui/src/i18n/ru.rs b/crates/ui-egui/src/i18n/ru.rs
+--- a/crates/ui-egui/src/i18n/ru.rs
++++ b/crates/ui-egui/src/i18n/ru.rs
+@@ -255,3 +255,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Журнал\nдействий",
+-        "About\nGridCraft" => "О\nGridCraft",
++        "About\nSheets" => "О\nSheets",
+         "Share" => "Поделиться",
+@@ -382,3 +382,3 @@ [greyward-presentation]
+         "Product Information" => "Сведения о продукте",
+-        "About GridCraft" => "О программе GridCraft",
++        "About Sheets" => "О программе Sheets",
+         "Version" => "Версия",
+diff --git a/crates/ui-egui/src/i18n/sr.rs b/crates/ui-egui/src/i18n/sr.rs
+--- a/crates/ui-egui/src/i18n/sr.rs
++++ b/crates/ui-egui/src/i18n/sr.rs
+@@ -258,3 +258,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Dnevnik\nradnji",
+-        "About\nGridCraft" => "O programu\nGridCraft",
++        "About\nSheets" => "O programu\nSheets",
+         "Share" => "Deli",
+@@ -376,3 +376,3 @@ [greyward-presentation]
+         "Product Information" => "Informacije o proizvodu",
+-        "About GridCraft" => "O programu GridCraft",
++        "About Sheets" => "O programu Sheets",
+         "Version" => "Verzija",
+diff --git a/crates/ui-egui/src/i18n/tr.rs b/crates/ui-egui/src/i18n/tr.rs
+--- a/crates/ui-egui/src/i18n/tr.rs
++++ b/crates/ui-egui/src/i18n/tr.rs
+@@ -368,3 +368,3 @@ [greyward-presentation]
+         "Action\nJournal" => "İşlem\nGünlüğü",
+-        "About\nGridCraft" => "GridCraft\nHakkında",
++        "About\nSheets" => "Sheets\nHakkında",
+         "Share" => "Paylaş",
+diff --git a/crates/ui-egui/src/i18n/uk.rs b/crates/ui-egui/src/i18n/uk.rs
+--- a/crates/ui-egui/src/i18n/uk.rs
++++ b/crates/ui-egui/src/i18n/uk.rs
+@@ -248,3 +248,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Журнал\nдій",
+-        "About\nGridCraft" => "Про\nGridCraft",
++        "About\nSheets" => "Про\nSheets",
+         "Share" => "Поділитися",
+@@ -488,3 +488,3 @@ [greyward-presentation]
+         "Agent Control" => "Agent Control",
+-        "About GridCraft" => "About GridCraft",
++        "About Sheets" => "About Sheets",
+         "Insert Chart" => "Вставити діаграму",
+@@ -932,3 +932,3 @@ [greyward-presentation]
+         "Highlighter" => "Highlighter",
+-        "How agents drive GridCraft (MCP / control channel)" => "How agents drive GridCraft (MCP / control channel)",
++        "How agents drive Sheets (MCP / control channel)" => "How agents drive Sheets (MCP / control channel)",
+         "Import a text or CSV file" => "Import a text or CSV file",
+diff --git a/crates/ui-egui/src/i18n/vi.rs b/crates/ui-egui/src/i18n/vi.rs
+--- a/crates/ui-egui/src/i18n/vi.rs
++++ b/crates/ui-egui/src/i18n/vi.rs
+@@ -261,3 +261,3 @@ [greyward-presentation]
+         "Action\nJournal" => "Nhật ký\nthao tác",
+-        "About\nGridCraft" => "Giới thiệu\nGridCraft",
++        "About\nSheets" => "Giới thiệu\nSheets",
+         "Share" => "Chia sẻ",
+diff --git a/crates/ui-egui/src/i18n/zh.rs b/crates/ui-egui/src/i18n/zh.rs
+--- a/crates/ui-egui/src/i18n/zh.rs
++++ b/crates/ui-egui/src/i18n/zh.rs
+@@ -253,3 +253,3 @@ [greyward-presentation]
+         "Action\nJournal" => "操作\n日志",
+-        "About\nGridCraft" => "关于\nGridCraft",
++        "About\nSheets" => "关于\nSheets",
+         "Share" => "分享",
+@@ -381,3 +381,3 @@ [greyward-presentation]
+         "Product Information" => "产品信息",
+-        "About GridCraft" => "关于 GridCraft",
++        "About Sheets" => "关于 Sheets",
+         "Version" => "版本",
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -84,2 +84,8 @@
+ mod app;
++mod greyward {
++    use craft_theme as scheme;
++    use craft_ui::{self as widgets, runtime::env::RootEnv};
++    include!("greyward-theme.rs");
++    include!("greyward-colors.rs");
++}
+ mod clock;
+diff --git a/crates/ui-egui/src/macro_ui.rs b/crates/ui-egui/src/macro_ui.rs
+--- a/crates/ui-egui/src/macro_ui.rs
++++ b/crates/ui-egui/src/macro_ui.rs
+@@ -516,3 +516,3 @@ [greyward-presentation]
+         ui.label(
+-            egui::RichText::new("This workbook also has a VBA project. GridCraft keeps it when you save but does not run it.").color(t.text_dim),
++            egui::RichText::new("This workbook also has a VBA project. Sheets keeps it when you save but does not run it.").color(t.text_dim),
+         );
+diff --git a/crates/ui-egui/src/ribbon/automate.rs b/crates/ui-egui/src/ribbon/automate.rs
+--- a/crates/ui-egui/src/ribbon/automate.rs
++++ b/crates/ui-egui/src/ribbon/automate.rs
+@@ -77,3 +77,3 @@ [greyward-presentation]
+     }
+-    let __k = big_button(ui, Icon::Script, "Agent\nControl", "How agents drive GridCraft (MCP / control channel)", false);
++    let __k = big_button(ui, Icon::Script, "Agent\nControl", "How agents drive Sheets (MCP / control channel)", false);
+     control_keytip(app, ui, &__k, "agents");
+@@ -87,3 +87,3 @@ [greyward-presentation]
+     }
+-    let __k = big_button(ui, Icon::Script, "Check for\nUpdates…", "Look for a newer GridCraft release", false);
++    let __k = big_button(ui, Icon::Script, "Check for\nUpdates…", "Look for a newer Sheets release", false);
+     control_keytip(app, ui, &__k, "checkForUpdates");
+diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/title_bar.rs
+--- a/crates/ui-egui/src/ribbon/title_bar.rs
++++ b/crates/ui-egui/src/ribbon/title_bar.rs
+@@ -165,3 +165,5 @@
+             let max_w = title_max_width(rect.center().x, left_end, right.inner);
+-            paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
++            if app.window_controls || ui.ctx().input(|i| i.viewport().fullscreen == Some(true)) {
++                paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
++            }
+         });
+diff --git a/crates/ui-egui/src/theme/font_setup.rs b/crates/ui-egui/src/theme/font_setup.rs
+--- a/crates/ui-egui/src/theme/font_setup.rs
++++ b/crates/ui-egui/src/theme/font_setup.rs
+@@ -303,2 +303,3 @@
+         "ui" => {
++            add("/usr/share/fonts/rsms-inter-fonts/Inter-Regular.ttf".into(), 0);
+             add(format!("{mac_sys}/SFNS.ttf"), 0);
+@@ -319,2 +320,3 @@
+         "ui-bold" => {
++            add("/usr/share/fonts/rsms-inter-fonts/Inter-SemiBold.ttf".into(), 0);
+             add(format!("{mac_sys}/HelveticaNeue.ttc"), 1);
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -206,4 +206,39 @@
+ impl Tokens {
++    // Map only interface colours. Preserve all document and editing semantics.
++    fn graphite(self) -> Self {
++        use crate::greyward::ink;
++        let Some(c) = crate::greyward::colors(self.dark) else { return self };
++        Self {
++            window: ink(c.surface.chrome),
++            ribbon: ink(c.surface.raised),
++            ribbon_border: ink(c.line.border),
++            text: ink(c.text.normal),
++            text_dim: ink(c.text.muted),
++            text_disabled: ink(c.text.disabled),
++            accent: ink(c.accent.solid),
++            accent_dark: ink(c.accent.text),
++            accent_soft: ink(c.accent.soft),
++            hover: ink(c.state.hover),
++            pressed: ink(c.state.pressed),
++            separator: ink(c.line.divider),
++            desk: ink(c.surface.canvas),
++            header_bg: ink(c.surface.panel),
++            header_text: ink(c.text.muted),
++            header_line: ink(c.line.border),
++            header_sel_bg: ink(c.accent.soft),
++            header_sel_text: ink(c.accent.on_soft),
++            header_all_bg: ink(c.surface.chrome),
++            input_bg: ink(c.surface.sunken),
++            input_border: ink(c.line.control_edge),
++            tab_bar: ink(c.surface.chrome),
++            tab_active: ink(c.surface.raised),
++            status_bar: ink(c.surface.chrome),
++            menu_bg: ink(c.surface.raised),
++            on_accent: ink(c.text.on_accent),
++            ..self
++        }
++    }
++
+     pub fn light() -> Tokens {
+-        Tokens::palette(false)
++        Tokens::palette(false).graphite()
+     }
+@@ -211,3 +246,3 @@
+     pub fn dark() -> Tokens {
+-        Tokens::palette(true)
++        Tokens::palette(true).graphite()
+     }
+@@ -353,2 +388,5 @@
+         v.widgets.active.weak_bg_fill = t.pressed;
++        v.widgets.open.weak_bg_fill = t.window;
++        v.window_stroke = Stroke::new(1.0, t.ribbon_border);
++        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, t.separator);
+         v.widgets.inactive.bg_stroke = Stroke::new(1.0, t.input_border);
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
 --- a/crates/ui-egui/src/updates_ui.rs
 +++ b/crates/ui-egui/src/updates_ui.rs
@@ -1240,12 +918,3 @@ diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
 +            log::error!("Could not open GREYWARD Update Center: {error}");
 +        }
      }
-diff --git a/apps/gridcraft/src/main.rs b/apps/gridcraft/src/main.rs
---- a/apps/gridcraft/src/main.rs
-+++ b/apps/gridcraft/src/main.rs
-@@ -134,3 +134,4 @@ [greyward-presentation]
-     // ...and its light or dark appearance (#239), until a theme is chosen and saved in ui.json.
--    app.ui.system_theme = true;
-+    app.ui.system_theme = false;
-+    app.ui.dark = true;
-     let Some(dir) = config_dir() else { return };

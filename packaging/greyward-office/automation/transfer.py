@@ -13,7 +13,7 @@ from pathlib import Path
 from github import GitHub
 from model import UTC, SLUGS, MAX_ARTIFACT_BYTES, timestamp
 from release import STATE, encode, load_state, upload
-from seal import digest, validate_candidate
+from seal import digest, validate_candidate, validate_evidence
 
 
 def expected_files(lock, slug):
@@ -34,12 +34,9 @@ def validate_transfer(repo, incoming, candidate, slug):
     if size > MAX_ARTIFACT_BYTES:
         raise ValueError(f'{slug} artifact requires {size} bytes, above the {MAX_ARTIFACT_BYTES}-byte budget')
     print(f'{slug} artifact uses {size} of {MAX_ARTIFACT_BYTES} available bytes', flush=True)
-    engine = json.loads((incoming / (slug + '-engine.json')).read_text())
-    gui = json.loads((incoming / (slug + '-gui.json')).read_text())
-    if set(engine) != {slug} or not engine[slug] or any(v is not True for v in engine[slug].values()):
-        raise ValueError('Engine did not pass')
-    if gui.get('private_x11_startup') is not True or gui.get('no_tcp_udp_listener') is not True:
-        raise ValueError('GUI/listener check did not pass')
+    app = next(a for a in lock['applications'] if a['slug'] == slug)
+    for kind in ('engine', 'gui'):
+        validate_evidence(app, kind, json.loads((incoming / f'{slug}-{kind}.json').read_text()))
     return lock, files
 
 

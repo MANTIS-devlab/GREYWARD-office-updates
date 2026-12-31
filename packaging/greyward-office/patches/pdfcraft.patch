@@ -1,84 +1,54 @@
-diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
---- a/crates/ui-egui/src/app.rs
-+++ b/crates/ui-egui/src/app.rs
-@@ -42,7 +42,7 @@ [greyward-presentation]
-         let mark = if dirty { " •" } else { "" };
-         let titled = |name: Option<String>| {
-             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
--                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
-+                .map_or_else(|| "PDF".to_owned(), |name| format!("{name}{mark} — PDF"))
-         };
-         let title = titled(self.active.and_then(|i| crate::canvas::tab_label(self, i)));
-         // The web page's title is what an embedding host reads to tell which file opened, so it
-diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
---- a/crates/ui-egui/src/dialogs.rs
-+++ b/crates/ui-egui/src/dialogs.rs
-@@ -1465,7 +1465,7 @@ [greyward-presentation]
-         ui.label(egui::RichText::new(tl!("Recover unsaved documents?")).font(theme::semibold(18.0)));
-     });
-     ui.add_space(6.0);
--    ui.label(tl!("PdfCraft didn't shut down normally. These documents had changes that were autosaved:"));
-+    ui.label(tl!("PDF didn't shut down normally. These documents had changes that were autosaved:"));
-     ui.add_space(8.0);
-     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-     egui::Grid::new("recoverable").num_columns(2).spacing([18.0, 6.0]).show(ui, |ui| {
-@@ -1565,7 +1565,7 @@ [greyward-presentation]
-             ui.horizontal(|ui| {
-                 widgets::artcraft_mark(ui, 40.0);
-                 ui.vertical(|ui| {
--                    ui.label(egui::RichText::new("PdfCraft").font(theme::semibold(20.0)));
-+                    ui.label(egui::RichText::new("PDF").font(theme::semibold(20.0)));
-                     ui.label(crate::i18n::fmt(tl!("Version {v}"), &[("v", &pdfcraft_engine::build_info::version())]));
-                 });
-             });
-diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
---- a/crates/ui-egui/src/home.rs
-+++ b/crates/ui-egui/src/home.rs
-@@ -76,7 +76,7 @@ [greyward-presentation]
-     let t = Tokens::get(ui.ctx());
-     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-         egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 36, top: 28, bottom: 28 }).show(ui, |ui| {
--            ui.label(egui::RichText::new(tl!("Welcome to PdfCraft")).font(theme::semibold(24.0)));
-+            ui.label(egui::RichText::new(tl!("Welcome to PDF")).font(theme::semibold(24.0)));
-             ui.label(
-                 egui::RichText::new(tl!("An open-source PDF workbench — local, private, and scriptable."))
-                     .color(t.text_muted)
-@@ -202,7 +202,7 @@ [greyward-presentation]
-                 });
-                 ui.add_space(8.0);
-                 if app.recent.is_empty() {
--                    ui.label(egui::RichText::new(tl!("Files you open in PdfCraft appear here. Drop a PDF anywhere to open it.")).color(t.text_muted));
-+                    ui.label(egui::RichText::new(tl!("Files you open in PDF appear here. Drop a PDF anywhere to open it.")).color(t.text_muted));
-                 }
-             }
-             let mut open = None;
-@@ -269,7 +269,7 @@ [greyward-presentation]
-             ui.add_space(20.0);
-             widgets::section_title(ui, tl!("Privacy"));
-             ui.label(
--                egui::RichText::new(tl!("PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider."))
-+                egui::RichText::new(tl!("PDF works offline. No telemetry, no account, and no cloud processing unless you add a provider."))
-                     .color(t.text_muted),
-             );
-         });
-diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
---- a/crates/ui-egui/src/menus.rs
-+++ b/crates/ui-egui/src/menus.rs
-@@ -21,7 +21,7 @@ [greyward-presentation]
- pub(super) mod tab_context;
- 
- /// The app's name in the menus the layouts write (About, Hide, Quit).
--pub(crate) const APP_NAME: &str = "PdfCraft";
-+pub(crate) const APP_NAME: &str = "PDF";
- 
- /// The top bar's width after the menus: the mode tabs, the search box and the buttons.
- const ROW_AFTER_MENUS: f32 = 720.0;
+diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
+--- a/apps/pdfcraft/src/main.rs
++++ b/apps/pdfcraft/src/main.rs
+@@ -63,3 +63,3 @@
+ /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
+-const APP_ID: &str = "ai.storyteller.pdfcraft";
++const APP_ID: &str = "systems.mantis.greyward.PDF";
+ const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
+@@ -87,3 +87,3 @@
+ fn app_title() -> &'static str {
+-    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
++    if is_nightly() { "PdfCraft Nightly" } else { "PDF" }
+ }
+@@ -383,3 +383,4 @@
+     let frame_for = |renderer| {
+-        let requires_native_frame = compatibility_frame::requires_native_frame(windows_build, renderer);
++        // The same native policy must survive renderer fallback and saved integrated-frame preferences.
++        let requires_native_frame = cfg!(target_os = "linux") || compatibility_frame::requires_native_frame(windows_build, renderer);
+         let pref = if requires_native_frame { craft::window::policy::TitleBarPref::System } else { title_bar };
+@@ -719,3 +720,3 @@
+         }
+-        app.set_startup_update_check(!is_nightly());
++        app.set_startup_update_check(false);
+         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
+@@ -1085,3 +1086,3 @@
+         assert_eq!(app_id(), APP_ID);
+-        assert_eq!(app_title(), "PdfCraft");
++        assert_eq!(app_title(), "PDF");
+         assert_eq!(app_icon_png(), APP_ICON_PNG);
+diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_instance.rs
+--- a/apps/pdfcraft/src/single_instance.rs
++++ b/apps/pdfcraft/src/single_instance.rs
+@@ -189,3 +189,3 @@ [greyward-presentation]
+     let name = if pdfcraft_ui_egui::settings::portable_dir().is_some() { format!("portable-{name}") } else { name };
+-    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PdfCraft").join(name))
++    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PDF").join(name))
+ }
+@@ -285,3 +285,3 @@ [greyward-presentation]
+                     Err(e) => {
+-                        log::warn!("couldn't hand the files to the running PdfCraft ({e}); opening a new window");
++                        log::warn!("couldn't hand the files to the running PDF ({e}); opening a new window");
+                         Claim::Alone
+@@ -336,3 +336,3 @@ [greyward-presentation]
+     std::io::BufReader::new(stream.take(16)).read_line(&mut reply)?;
+-    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running PdfCraft didn't confirm")) }
++    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running PDF didn't confirm")) }
+ }
 diff --git a/crates/ui-egui/src/app/links.rs b/crates/ui-egui/src/app/links.rs
 --- a/crates/ui-egui/src/app/links.rs
 +++ b/crates/ui-egui/src/app/links.rs
-@@ -105,9 +105,9 @@ [greyward-presentation]
-             Err(e) => {
-                 use pdfcraft_engine::links::BlockedLink;
+@@ -172,5 +172,5 @@ [greyward-presentation]
                  let template = if matches!(e, BlockedLink::MailFile | BlockedLink::MailEncodedWord) {
 -                    "{who} in this document tried to open an address PdfCraft won't open: {e}."
 +                    "{who} in this document tried to open an address PDF won't open: {e}."
@@ -86,47 +56,56 @@ diff --git a/crates/ui-egui/src/app/links.rs b/crates/ui-egui/src/app/links.rs
 -                    "{who} in this document tried to open an address PdfCraft won't open: {e}. Only web (http, https) and email (mailto) links open from documents."
 +                    "{who} in this document tried to open an address PDF won't open: {e}. Only web (http, https) and email (mailto) links open from documents."
                  };
-                 self.notify_fmt(template, &[("who", tl!(origin.noun())), ("e", &e.to_string())]);
-             }
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -149,3 +149,3 @@
+             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
+-                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
++                .map_or_else(|| "PDF".to_owned(), |name| format!("{name}{mark} — PDF"))
+         };
+@@ -534,3 +534,3 @@
+             startup_files: Vec::new(),
+-            community_card_closed: false,
++            community_card_closed: true,
+             pending_link: None,
+@@ -587,5 +587,3 @@
+             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)));
+-        if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
+-            root.set_theme(theme);
+-        }
++        root = crate::greyward::apply(root);
+         root.sizes = Arc::clone(sizes);
+@@ -660,3 +658,3 @@
+     pub fn notify_tr(&mut self, text: &str) {
+-        self.notify(tl!(text).to_string());
++        self.notify(tl!(text).replace("PdfCraft", "GREYWARD PDF"));
+     }
 diff --git a/crates/ui-egui/src/canvas/area.rs b/crates/ui-egui/src/canvas/area.rs
 --- a/crates/ui-egui/src/canvas/area.rs
 +++ b/crates/ui-egui/src/canvas/area.rs
-@@ -111,7 +111,7 @@ [greyward-presentation]
-         }
-         B::Alert(m) => app.notify(m),
+@@ -256,3 +256,3 @@ [greyward-presentation]
          B::Submit(url) => app.notify_fmt(
 -            "{name} submits the form to {url}; PdfCraft doesn't send form data. Save the document to keep your entries.",
 +            "{name} submits the form to {url}; PDF doesn't send form data. Save the document to keep your entries.",
              &[("name", name), ("url", &url)],
-         ),
-         B::ImportIcon => app.choose_field_image(name),
 diff --git a/crates/ui-egui/src/canvas/bars.rs b/crates/ui-egui/src/canvas/bars.rs
 --- a/crates/ui-egui/src/canvas/bars.rs
 +++ b/crates/ui-egui/src/canvas/bars.rs
-@@ -160,7 +160,7 @@ [greyward-presentation]
-     } else if info.xfa == Some(pdfcraft_render::Xfa::Dynamic) {
-         Some((
-             "triangle-alert",
+@@ -172,3 +172,3 @@ [greyward-presentation]
+             Tone::Warn,
 -            tl!("This is a dynamic XFA form, which PdfCraft can't display yet. What you see is the file's placeholder page.").to_string(),
 +            tl!("This is a dynamic XFA form, which PDF can't display yet. What you see is the file's placeholder page.").to_string(),
              false,
-         ))
-     } else if info.xfa == Some(pdfcraft_render::Xfa::Static) {
 diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas/image_pick.rs
 --- a/crates/ui-egui/src/canvas/image_pick.rs
 +++ b/crates/ui-egui/src/canvas/image_pick.rs
-@@ -82,7 +82,7 @@ [greyward-presentation]
- pub(crate) fn safe_name(s: &str) -> String {
-     let cleaned: String = s.chars().map(|c| if c.is_control() || r#"/\:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
+@@ -332,3 +332,3 @@ [greyward-presentation]
      let cleaned = cleaned.trim().trim_matches('.').to_string();
 -    if cleaned.is_empty() { "PdfCraft".into() } else { cleaned }
 +    if cleaned.is_empty() { "PDF".into() } else { cleaned }
  }
- 
- /// The per-user folder that holds the file of the last Copy Image in Original Format: `Clipboard`
-@@ -99,9 +99,9 @@ [greyward-presentation]
-     }
-     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from).filter(|p| p.is_absolute());
+@@ -349,5 +349,5 @@ [greyward-presentation]
      if cfg!(target_os = "macos") {
 -        env("HOME").map(|h| h.join("Library/Caches/PdfCraft/Clipboard"))
 +        env("HOME").map(|h| h.join("Library/Caches/PDF/Clipboard"))
@@ -134,286 +113,212 @@ diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas
 -        env("LOCALAPPDATA").map(|d| d.join("PdfCraft").join("Clipboard"))
 +        env("LOCALAPPDATA").map(|d| d.join("PDF").join("Clipboard"))
      } else {
-         env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache"))).map(|d| d.join("pdfcraft/clipboard"))
-     }
-@@ -244,7 +244,7 @@ [greyward-presentation]
-     #[test]
-     fn file_names_are_safe() {
+@@ -481,3 +481,3 @@ [greyward-presentation]
          assert_eq!(safe_name("a/b:c"), "a_b_c");
 -        assert_eq!(safe_name("  ..  "), "PdfCraft");
 +        assert_eq!(safe_name("  ..  "), "PDF");
          assert_eq!(safe_name("Relazione 2026"), "Relazione 2026");
-     }
- 
-@@ -269,7 +269,7 @@ [greyward-presentation]
-         std::fs::write(dir.join("Old p1 img1.png"), b"old").unwrap();
-         let path = write_clipboard_file(&dir, "New p2 img1.jpg", b"new").unwrap();
+@@ -506,3 +506,3 @@ [greyward-presentation]
          assert_eq!(std::fs::read(&path).unwrap(), b"new");
 -        assert!(dir.join("keep.txt").exists(), "files PdfCraft didn't write are kept");
 +        assert!(dir.join("keep.txt").exists(), "files PDF didn't write are kept");
          assert!(!dir.join("Old p1 img1.png").exists(), "the previous copy is removed");
-         assert!(write_clipboard_file(&dir, "../escape p1 img1.png", b"x").is_err());
-         #[cfg(unix)]
-diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dialogs/preferences.rs
---- a/crates/ui-egui/src/dialogs/preferences.rs
-+++ b/crates/ui-egui/src/dialogs/preferences.rs
-@@ -654,7 +654,7 @@ [greyward-presentation]
-     ui.add_space(6.0);
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -6,3 +6,3 @@
+ use craft::theme::ModeChoice;
+-use craft::ui::buttons::{Button, IconButton};
++use craft::ui::buttons::IconButton;
+ use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
+@@ -101,3 +101,2 @@
+         .trailing(|ui, _| {
+-            Button::command("help.discord").label("Discord").icon(IconId::new("messages-square")).tooltip(tl!("Join the ArtCraft Discord")).show(ui);
+             IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);
+diff --git a/crates/ui-egui/src/dialogs/pin_tools.rs b/crates/ui-egui/src/dialogs/pin_tools.rs
+--- a/crates/ui-egui/src/dialogs/pin_tools.rs
++++ b/crates/ui-egui/src/dialogs/pin_tools.rs
+@@ -14,5 +14,4 @@ [greyward-presentation]
+ use craft::ui::sections::{DialogRole, FooterButton};
+-use craft::ui::style::DataColor;
+ use craft::ui::text::TextField;
+-use egui::{Color32, Ui};
++use egui::Ui;
  
-     #[cfg(not(target_arch = "wasm32"))]
--    ctx.checkbox(ui, &mut app.reopen_last_session, tl!("Reopen the files that were open when PdfCraft last closed"), t);
-+    ctx.checkbox(ui, &mut app.reopen_last_session, tl!("Reopen the files that were open when PDF last closed"), t);
-     #[cfg(not(target_arch = "wasm32"))]
-     ctx.checkbox(ui, &mut app.restore_last_view, tl!("Restore the last view (page, zoom and page display) when a document is opened again"), t);
-     #[cfg(not(target_arch = "wasm32"))]
+@@ -113,3 +112,2 @@ [greyward-presentation]
+                         let button = if on { tl!("Pinned") } else { tl!("Pin") };
+-                        let [r, g, b] = row.hue;
+                         let at = *key;
+@@ -118,3 +116,3 @@ [greyward-presentation]
+                             .icon(IconSpec::svg(IconId::new(row.icon)))
+-                            .hue(DataColor::new(Color32::from_rgb(r, g, b)), HueTarget::Icon)
++                            .hue(crate::greyward::tool_hue(row.hue), HueTarget::Icon)
+                             .detail(row.detail.clone())
+diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
+--- a/crates/ui-egui/src/home.rs
++++ b/crates/ui-egui/src/home.rs
+@@ -20,3 +20,3 @@ [greyward-presentation]
+ use craft::ui::shell::{RecentFile, StartAction, StartPlace, StartScreen};
+-use craft::ui::style::{DataColor, SurfaceKind};
++use craft::ui::style::SurfaceKind;
+ use craft::ui::tile_grid::{CaptionPlace, GridZoom, Tile, TileGrid, TilePartEvent};
+@@ -40,3 +40,3 @@ [greyward-presentation]
+ 
+-/// Recommended actions use the compact cards, followed by the file picker.
++/// Keep the file picker next to the heading, even when every suggested tool is pinned.
+ fn recommended_grid(ui: &mut egui::Ui, groups: &[&'static ToolGroup], asked: &RefCell<Vec<Asked>>) {
+@@ -49,10 +49,7 @@ [greyward-presentation]
+         .zoom(GridZoom::Fixed(1.05))
+-        .show_items(ui, &Tools(groups.len() + 1), &mut |key, _| {
+-            if let Some(g) = groups.get(*key) {
+-                let description =
+-                    g.sections.first().map(|s| s.items.iter().take(3).map(|i| tl!(i.label)).collect::<Vec<_>>().join(" · ")).unwrap_or_default();
+-                tool_tile(g, false).accessible_name(tl!(g.label).to_string()).detail(description).summary_action(tl!("Use now").to_string())
+-            } else {
+-                Tile::new(tl!("Open file").to_string()).icon(IconId::new("folder_open")).summary_action("")
+-            }
++        .show_items(ui, &Tools(groups.len()), &mut |key, _| {
++            let g = groups[*key];
++            let description =
++                g.sections.first().map(|s| s.items.iter().take(3).map(|i| tl!(i.label)).collect::<Vec<_>>().join(" · ")).unwrap_or_default();
++            tool_tile(g, false).accessible_name(tl!(g.label).to_string()).detail(description).summary_action("")
+         });
+@@ -62,4 +59,2 @@ [greyward-presentation]
+                 asked.borrow_mut().push(Asked::Select(g.id));
+-            } else if key == groups.len() {
+-                asked.borrow_mut().push(Asked::Open);
+             }
+@@ -94,3 +89,3 @@ [greyward-presentation]
+ fn tool_tile(g: &'static ToolGroup, unpinnable: bool) -> Tile<'static> {
+-    let hue = DataColor::new(egui::Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]));
++    let hue = crate::greyward::tool_hue(g.hue);
+     let tile = Tile::new(tl!(g.label).to_string()).icon(IconId::new(g.icon)).hue(hue);
+@@ -158,6 +153,12 @@ [greyward-presentation]
+         .pinned_title(tl!("Folders").to_string())
+-        .drop_hint(tl!("Files you open in PdfCraft appear here").to_string())
++        .drop_hint(tl!("Files you open in PdfCraft appear here").replace("PdfCraft", "GREYWARD PDF"))
+         .section(StartPlace::BeforeRecent, |ui, _| {
+-            let _ = Text::new(tl!("Welcome to PdfCraft").to_string()).role(TypeRole::Display).show(ui);
+-            let _ = Text::new(tl!("An open-source PDF workbench — local, private, and scriptable.").to_string()).show(ui);
++            Row::new().show(ui, |ui, _| {
++                crate::greyward::heading(ui, "PDF");
++                ui.add_space(12.0);
++                if clicked(&Button::new(tl!("Open file").to_string()).variant(Variant::PRIMARY)
++                    .icon(IconId::new("folder_open")).show(ui)) {
++                    asked.borrow_mut().push(Asked::Open);
++                }
++            });
+             if community_card {
+@@ -186,6 +187,6 @@ [greyward-presentation]
+             }
+-            Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
++            if !recommended.is_empty() {
+                 let _ = Text::new(tl!("Recommended tools").to_string()).role(TypeRole::Heading).show(ui);
+                 recommended_grid(ui, &recommended, &asked);
+-            });
++            }
+             // The heading is the page's, with "Pin a tool…" at its end, as the framework's own sections show theirs.
+@@ -218,3 +219,3 @@ [greyward-presentation]
+             let _ =
+-                Text::new(tl!("PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.").to_string())
++                Text::new(tl!("PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.").replace("PdfCraft", "GREYWARD PDF"))
+                     .show(ui);
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
-@@ -229,11 +229,11 @@ [greyward-presentation]
-         return;
-     }
+@@ -251,3 +251,3 @@ [greyward-presentation]
      let listed: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
 -    assert_eq!(all, listed, "every language PdfCraft lists has its catalog in craft-i18n");
 +    assert_eq!(all, listed, "every language PDF lists has its catalog in craft-i18n");
      assert!(Lang::from_code("pseudo").is_none(), "the pseudo locale is never a setting");
-     // craft-i18n has catalogs PdfCraft doesn't offer (yet); they are never offered here.
+@@ -255,3 +255,3 @@ [greyward-presentation]
      for code in CRAFT_I18N.iter().map(|(c, ..)| *c).filter(|c| !listed.contains(c)) {
 -        assert_eq!(Lang::from_code(code), None, "{code} is not one of PdfCraft's languages");
 +        assert_eq!(Lang::from_code(code), None, "{code} is not one of PDF's languages");
      }
- }
- 
-@@ -620,7 +620,7 @@ [greyward-presentation]
-             (1..=6).map(|f| (f, fixture(f))).find(|(_, l)| trn(*l, 5, "{n} x", "{n} xs").starts_with('F')).expect("a form count loads");
-         if forms != pdfcraft_forms {
-             split.push((info.code, pdfcraft_forms, forms));
--            assert_eq!(pdfcraft_forms, 1, "{}: PdfCraft listed {pdfcraft_forms} forms, CLDR {forms}", info.code);
-+            assert_eq!(pdfcraft_forms, 1, "{}: PDF listed {pdfcraft_forms} forms, CLDR {forms}", info.code);
-             continue;
-         }
-         for n in plural_counts() {
-@@ -628,7 +628,7 @@ [greyward-presentation]
-         }
-     }
-     let codes: Vec<&str> = split.iter().map(|(c, ..)| *c).collect();
--    assert_eq!(codes, ["tr", "hi"], "the languages CLDR gives more forms than PdfCraft had");
-+    assert_eq!(codes, ["tr", "hi"], "the languages CLDR gives more forms than PDF had");
-     if !needs_catalogs() {
-         return;
-     }
-@@ -637,7 +637,7 @@ [greyward-presentation]
-         for (_, source, forms) in lang.catalog_texts().flat_map(rows).filter(|(c, ..)| c == "@plural") {
-             let distinct: std::collections::BTreeSet<&str> = forms.split('|').collect();
-             if distinct.len() > 1 {
--                println!("{code}: {source:?} has forms that differ, so PdfCraft's single form is no longer the only text: {forms:?}");
-+                println!("{code}: {source:?} has forms that differ, so PDF's single form is no longer the only text: {forms:?}");
-             }
-         }
-     }
-@@ -1284,7 +1284,7 @@ [greyward-presentation]
-     needs_catalogs!();
-     let ar = arabic();
+@@ -521,3 +521,3 @@ [greyward-presentation]
      assert_eq!(tr(ar, "Save as…"), "حفظ باسم…");
 -    assert_eq!(tr(ar, "About PdfCraft"), "حول PdfCraft");
 +    assert_eq!(tr(ar, "About PDF"), "حول PDF");
      assert_eq!(tr(ar, "Name:"), "الاسم:");
-     assert_eq!(tr(ar, "Issued by: "), "صادرة عن: ");
-     // Placeholders survive in their logical positions.
-@@ -1414,7 +1414,7 @@ [greyward-presentation]
-                 continue;
-             }
+@@ -567,3 +567,3 @@ [greyward-presentation]
              let Some(command) = pdfcraft_engine::commands::command(&id) else {
 -                out.push(format!("{}: @id {id:?} names a command PdfCraft doesn't have", lang.code()));
 +                out.push(format!("{}: @id {id:?} names a command PDF doesn't have", lang.code()));
                  continue;
-             };
-             if !same_shape(&translation, command.label) {
-diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist/recovery.rs
---- a/crates/ui-egui/src/persist/recovery.rs
-+++ b/crates/ui-egui/src/persist/recovery.rs
-@@ -173,9 +173,9 @@ [greyward-presentation]
-         }
-         let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-         if cfg!(target_os = "macos") {
--            env("HOME").map(|h| h.join("Library/Application Support/PdfCraft/Recovery"))
-+            env("HOME").map(|h| h.join("Library/Application Support/PDF/Recovery"))
-         } else if cfg!(windows) {
--            env("LOCALAPPDATA").map(|d| d.join("PdfCraft").join("Recovery"))
-+            env("LOCALAPPDATA").map(|d| d.join("PDF").join("Recovery"))
-         } else {
-             env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share"))).map(|d| d.join("pdfcraft/recovery"))
-         }
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -90,2 +90,11 @@
+ mod app;
++mod greyward {
++    use craft::{theme as scheme, ui as widgets, ui::runtime::env::RootEnv};
++    include!("greyward-theme.rs");
++
++    /// Mix only the tool catalogue swatches with cool silver. Never tint PDF content.
++    pub(super) fn tool_hue([r, g, b]: [u8; 3]) -> craft::ui::style::DataColor {
++        craft::ui::style::DataColor::new(egui::Color32::from_rgb(79 + r / 3, 81 + g / 3, 86 + b / 3))
++    }
++}
+ pub(crate) mod brand;
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -20,3 +20,3 @@ [greyward-presentation]
+ /// The app's name in the menus the layouts write (About, Hide, Quit).
+-pub(crate) const APP_NAME: &str = "PdfCraft";
++pub(crate) const APP_NAME: &str = "PDF";
+ 
+diff --git a/crates/ui-egui/src/panels/all_tools_ui.rs b/crates/ui-egui/src/panels/all_tools_ui.rs
+--- a/crates/ui-egui/src/panels/all_tools_ui.rs
++++ b/crates/ui-egui/src/panels/all_tools_ui.rs
+@@ -13,6 +13,4 @@ [greyward-presentation]
+ use craft::ui::sections::{HeaderCommand, Panel};
+-use craft::ui::style::DataColor;
+ use craft::ui::text::TextField;
+ use craft::ui::tile_grid::{BadgeKind, BadgeSlot, Tile, TileBadge, TileGrid, TileGroup};
+-use egui::Color32;
+ use pdfcraft_engine::catalog::{self, Availability, TOOL_CATEGORIES, ToolGroup};
+@@ -55,3 +53,3 @@ [greyward-presentation]
+         .icon(IconSpec::svg(IconId::new(g.icon)))
+-        .hue(DataColor::new(Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2])));
++        .hue(crate::greyward::tool_hue(g.hue));
+     // What found the tool, or else whether it works today.
+diff --git a/crates/ui-egui/src/panels/tools.rs b/crates/ui-egui/src/panels/tools.rs
+--- a/crates/ui-egui/src/panels/tools.rs
++++ b/crates/ui-egui/src/panels/tools.rs
+@@ -16,3 +16,2 @@ [greyward-presentation]
+ use craft::ui::style::DataColor;
+-use egui::Color32;
+ 
+@@ -52,3 +51,3 @@ [greyward-presentation]
+ pub(super) fn data_hue(g: &ToolGroup) -> DataColor {
+-    DataColor::new(Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]))
++    crate::greyward::tool_hue(g.hue)
+ }
 diff --git a/crates/ui-egui/src/platform/macos_association.rs b/crates/ui-egui/src/platform/macos_association.rs
 --- a/crates/ui-egui/src/platform/macos_association.rs
 +++ b/crates/ui-egui/src/platform/macos_association.rs
-@@ -7,7 +7,7 @@ [greyward-presentation]
- 
- const OPEN_WITH: &str = "com.apple.LaunchServices.OpenWith";
+@@ -9,3 +9,3 @@ [greyward-presentation]
  const QUARANTINE: &str = "com.apple.quarantine";
 -const BUNDLE_ID: &str = "ai.storyteller.pdfcraft";
 +const BUNDLE_ID: &str = "systems.mantis.greyward.PDF";
  const MAX_ATTRIBUTE: usize = 64 * 1024;
- 
- /// A bounded snapshot used only to decide whether native association recovery is eligible.
-@@ -337,7 +337,7 @@ [greyward-presentation]
-     #[test]
-     fn untrusted_bundle_aliases_are_skipped_without_resolving_them() {
+@@ -351,3 +351,3 @@ [greyward-presentation]
          let dir = directory();
 -        let app = dir.join("PdfCraft.app");
 +        let app = dir.join("PDF.app");
          std::fs::create_dir(&app).unwrap();
-         let alias = dir.join("alias.app");
-         std::os::unix::fs::symlink(&app, &alias).unwrap();
-@@ -353,7 +353,7 @@ [greyward-presentation]
-         let hex = "62706c6973743030d30102030405065776657273696f6e54706174685f101062756e646c656964656e74696669657210005f101a2f4170706c69636174696f6e732f50646643726166742e6170705f101761692e73746f727974656c6c65722e7064666372616674080f171c2f314e0000000000000101000000000000000700000000000000000000000000000068";
-         let captured: Vec<u8> =
+@@ -367,3 +367,3 @@ [greyward-presentation]
              hex.as_bytes().as_chunks::<2>().0.iter().map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()).collect();
 -        assert!(points_to_this_app(&captured, Path::new("/Applications/PdfCraft.app")));
 +        assert!(points_to_this_app(&captured, Path::new("/Applications/PDF.app")));
          let package = plist::from_bytes::<plist::Value>(include_bytes!("../../../../packaging/macos/Info.plist.in")).unwrap();
-         assert_eq!(package.as_dictionary().unwrap().get("CFBundleIdentifier").unwrap().as_string(), Some(BUNDLE_ID));
-     }
-@@ -361,7 +361,7 @@ [greyward-presentation]
-     /// Exercise arbitrary and damaged metadata through the strict native parser.
-     #[test]
+@@ -375,3 +375,3 @@ [greyward-presentation]
      fn malformed_plists_and_truncated_native_schemas_do_not_panic() {
 -        let app = Path::new("/Applications/PdfCraft.app");
 +        let app = Path::new("/Applications/PDF.app");
          for binary in [false, true] {
-             let native = binding(app, BUNDLE_ID, 0, binary);
-             for end in 0..native.len() {
-diff --git a/crates/ui-egui/src/tools/content_ui.rs b/crates/ui-egui/src/tools/content_ui.rs
---- a/crates/ui-egui/src/tools/content_ui.rs
-+++ b/crates/ui-egui/src/tools/content_ui.rs
-@@ -51,10 +51,10 @@ [greyward-presentation]
- pub(crate) fn undrawn_message(n: &pdfcraft_engine::TextNotice) -> String {
-     let template = if n.redrawn_elsewhere {
-         tl!(
--            "This field's font can't draw “{c}” ({code}), so PdfCraft shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
-+            "This field's font can't draw “{c}” ({code}), so PDF shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
-         )
-     } else {
--        tl!("The fonts PdfCraft writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
-+        tl!("The fonts PDF writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
-     };
-     crate::i18n::fmt(template, &[("c", &n.ch.to_string()), ("code", &format!("U+{:04X}", u32::from(n.ch)))])
- }
-diff --git a/crates/ui-egui/src/workflows/js_ui.rs b/crates/ui-egui/src/workflows/js_ui.rs
---- a/crates/ui-egui/src/workflows/js_ui.rs
-+++ b/crates/ui-egui/src/workflows/js_ui.rs
-@@ -78,7 +78,7 @@ [greyward-presentation]
-                 }
-                 Request::LaunchUrl(u) => self.request_document_url(&u, crate::LinkOrigin::Script),
-                 Request::Submit(u) => self.notify_fmt(
--                    "The form asks to be submitted to {u}; PdfCraft doesn't send form data. Save the document to keep your entries.",
-+                    "The form asks to be submitted to {u}; PDF doesn't send form data. Save the document to keep your entries.",
-                     &[("u", &u)],
-                 ),
-                 Request::SaveAs => self.run_command("file.save_as"),
-diff --git a/crates/ui-egui/src/workflows/ocr_ui.rs b/crates/ui-egui/src/workflows/ocr_ui.rs
---- a/crates/ui-egui/src/workflows/ocr_ui.rs
-+++ b/crates/ui-egui/src/workflows/ocr_ui.rs
-@@ -392,7 +392,7 @@ [greyward-presentation]
-         // notice users know; Tesseract's reasons are catalog keys of their own.
-         let text = match d.engine {
-             pdfcraft_engine::ocr::EngineChoice::Tesseract => crate::i18n::t(&why).to_string(),
--            _ => tl!("Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them.")
-+            _ => tl!("Text recognition isn't installed: its model files are missing. Reinstall PDF, or set PDFCRAFT_MODELS to the folder that holds them.")
-                 .to_string(),
-         };
-         ui.label(egui::RichText::new(text).small().color(t.text_muted));
-diff --git a/crates/ui-egui/src/workflows/web_print.rs b/crates/ui-egui/src/workflows/web_print.rs
---- a/crates/ui-egui/src/workflows/web_print.rs
-+++ b/crates/ui-egui/src/workflows/web_print.rs
-@@ -128,7 +128,7 @@ [greyward-presentation]
-             html_sheets.push_str(&format!("<div class=\"s{k}\"><img alt=\"\" style=\"width:{w};height:{h}\" src=\"{src}\"></div>"));
-         }
-     }
--    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>PdfCraft</title><style>{css}</style></head><body>{html_sheets}</body></html>")
-+    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>PDF</title><style>{css}</style></head><body>{html_sheets}</body></html>")
- }
- 
- /// A browser print being prepared: the print-ready PDF's sheets drawn one [`WebPrintJob::step`]
-diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/tools/fill_sign/scan.rs
---- a/crates/ui-egui/src/tools/fill_sign/scan.rs
-+++ b/crates/ui-egui/src/tools/fill_sign/scan.rs
-@@ -210,7 +210,7 @@ [greyward-presentation]
- ) -> bool {
-     ui.label(
-         egui::RichText::new(tl!(
--            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper."
-+            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PDF finds the signature and removes the paper."
-         ))
-         .color(t.text_muted),
-     );
-diff --git a/crates/ui-egui/src/tools/sign_ui/dialog.rs b/crates/ui-egui/src/tools/sign_ui/dialog.rs
---- a/crates/ui-egui/src/tools/sign_ui/dialog.rs
-+++ b/crates/ui-egui/src/tools/sign_ui/dialog.rs
-@@ -438,9 +438,9 @@ [greyward-presentation]
-             ui.label("");
-             ui.label(
-                 egui::RichText::new(if entry.path.starts_with("windows:") {
--                    tl!("The key is in the Windows certificate store, which may ask to allow PdfCraft to use it.")
-+                    tl!("The key is in the Windows certificate store, which may ask to allow PDF to use it.")
-                 } else {
--                    tl!("The key is in the macOS Keychain, which may ask to allow PdfCraft to use it.")
-+                    tl!("The key is in the macOS Keychain, which may ask to allow PDF to use it.")
-                 })
-                 .small()
-                 .color(t.text_muted),
-diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_instance.rs
---- a/apps/pdfcraft/src/single_instance.rs
-+++ b/apps/pdfcraft/src/single_instance.rs
-@@ -159,7 +159,7 @@ [greyward-presentation]
-     // own name so it never hands files to an installed copy (which keeps its settings elsewhere).
-     // Never the portable folder itself: it may sit where other accounts can write (`C:\Tools`).
-     let name = if pdfcraft_ui_egui::portable::data_dir().is_some() { format!("portable-{name}") } else { name };
--    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PdfCraft").join(name))
-+    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PDF").join(name))
- }
- 
- /// The socket in `$XDG_RUNTIME_DIR/pdfcraft`; none when `$XDG_RUNTIME_DIR` is unset. Never `/tmp`
-@@ -252,7 +252,7 @@ [greyward-presentation]
-                 return match hand_off(&stream, files) {
-                     Ok(()) => Claim::HandedOff,
-                     Err(e) => {
--                        log::warn!("couldn't hand the files to the running PdfCraft ({e}); opening a new window");
-+                        log::warn!("couldn't hand the files to the running PDF ({e}); opening a new window");
-                         Claim::Alone
-                     }
-                 };
-@@ -303,7 +303,7 @@ [greyward-presentation]
-     writer.write_all(request(files).as_bytes())?;
-     let mut reply = String::new();
-     std::io::BufReader::new(stream.take(16)).read_line(&mut reply)?;
--    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running PdfCraft didn't confirm")) }
-+    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running PDF didn't confirm")) }
- }
- 
- /// Accept launches on a background thread for as long as the process runs.
-diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
---- a/apps/pdfcraft/src/main.rs
-+++ b/apps/pdfcraft/src/main.rs
-@@ -58,3 +58,3 @@
- /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
--const APP_ID: &str = "ai.storyteller.pdfcraft";
-+const APP_ID: &str = "systems.mantis.greyward.PDF";
- const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
-@@ -82,3 +82,3 @@
- fn app_title() -> &'static str {
--    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
-+    if is_nightly() { "PdfCraft Nightly" } else { "PDF" }
- }
-@@ -662,3 +662,3 @@
-         }
--        app.set_startup_update_check(!is_nightly());
-+        app.set_startup_update_check(false);
-         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
-@@ -983,3 +983,3 @@ [greyward-presentation]
-         assert_eq!(app_id(), APP_ID);
--        assert_eq!(app_title(), "PdfCraft");
-+        assert_eq!(app_title(), "PDF");
-         assert_eq!(app_icon_png(), APP_ICON_PNG);
 diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
 --- a/crates/ui-egui/src/platform/updates.rs
 +++ b/crates/ui-egui/src/platform/updates.rs
@@ -427,3 +332,39 @@ diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platfor
 +            log::error!("Could not open GREYWARD Update Center: {error}");
 +        }
      }
+diff --git a/crates/ui-egui/src/tools/content_ui.rs b/crates/ui-egui/src/tools/content_ui.rs
+--- a/crates/ui-egui/src/tools/content_ui.rs
++++ b/crates/ui-egui/src/tools/content_ui.rs
+@@ -72,6 +72,6 @@ [greyward-presentation]
+         tl!(
+-            "This field's font can't draw “{c}” ({code}), so PdfCraft shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
++            "This field's font can't draw “{c}” ({code}), so PDF shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
+         )
+     } else {
+-        tl!("The fonts PdfCraft writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
++        tl!("The fonts PDF writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
+     };
+diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/tools/fill_sign/scan.rs
+--- a/crates/ui-egui/src/tools/fill_sign/scan.rs
++++ b/crates/ui-egui/src/tools/fill_sign/scan.rs
+@@ -284,3 +284,3 @@ [greyward-presentation]
+         Text::new(tl!(
+-            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper."
++            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PDF finds the signature and removes the paper."
+         ))
+diff --git a/crates/ui-egui/src/workflows/js_ui.rs b/crates/ui-egui/src/workflows/js_ui.rs
+--- a/crates/ui-egui/src/workflows/js_ui.rs
++++ b/crates/ui-egui/src/workflows/js_ui.rs
+@@ -100,3 +100,3 @@ [greyward-presentation]
+                 Request::Submit(u) => self.notify_fmt(
+-                    "The form asks to be submitted to {u}; PdfCraft doesn't send form data. Save the document to keep your entries.",
++                    "The form asks to be submitted to {u}; PDF doesn't send form data. Save the document to keep your entries.",
+                     &[("u", &u)],
+diff --git a/crates/ui-egui/src/workflows/web_print.rs b/crates/ui-egui/src/workflows/web_print.rs
+--- a/crates/ui-egui/src/workflows/web_print.rs
++++ b/crates/ui-egui/src/workflows/web_print.rs
+@@ -130,3 +130,3 @@ [greyward-presentation]
+     }
+-    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>PdfCraft</title><style>{css}</style></head><body>{html_sheets}</body></html>")
++    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>PDF</title><style>{css}</style></head><body>{html_sheets}</body></html>")
+ }

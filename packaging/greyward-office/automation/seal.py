@@ -94,7 +94,7 @@ def recipe_files(repo):
               'office.spec.in', 'prepare.py', 'prepare-update.py', 'render-icons.py', 'repository.py',
               'upstream.py', 'verify-inputs.py', 'resource_inputs.py', 'vendor_inputs.py', 'licenses/CC-BY-SA-4.0.txt', 'licenses/README.md',
               'keys/RPM-GPG-KEY-greyward-office.gpg', 'patches/wordcraft.patch', 'patches/wordcraft-desktop.patch',
-              'patches/gridcraft.patch',
+              'graphite.rs', 'graphite-colors.rs', 'graphite.json', 'patches/gridcraft.patch',
               'patches/pdfcraft.patch', 'patches/deckcraft.patch')
     automation = ('Containerfile', 'bootstrap.py', 'candidate.py', 'ci-build.sh', 'dependency-policy.json',
                   'dnf-check.py', 'github.py', 'gui-check.py', 'model.py', 'notice.py', 'office-app.yml', 'policy.json',
@@ -136,6 +136,25 @@ def verify_family(repo, rpms):
         check_dependencies(policy, records)
 
 
+def validate_evidence(app, kind, evidence):
+    """Apply the same checks to both the build transfer and the signing input."""
+    slug = app['slug']
+    if not isinstance(evidence, dict):
+        raise ValueError('Missing Office evidence for ' + slug)
+    if kind == 'engine':
+        results = evidence.get(slug)
+        if set(evidence) != {slug} or not isinstance(results, dict) or not results or any(v is not True for v in results.values()):
+            raise ValueError('Engine round trip did not pass for ' + slug)
+    elif kind == 'gui':
+        if (evidence.get('app_id') != app['appId'] or evidence.get('private_x11_startup') is not True
+                or evidence.get('no_tcp_udp_listener') is not True):
+            raise ValueError('Window identity, startup or listener check failed for ' + slug)
+        if evidence.get('native_titlebar_requested') is not True or evidence.get('rendered_palette') not in ('dark', 'light'):
+            raise ValueError('Native frame and Office colours were not verified for ' + slug)
+    else:
+        raise ValueError('Unknown Office evidence type')
+
+
 def seal(repo, incoming, candidate, output):
     base = json.loads((repo / 'packaging/greyward-office/source.json').read_text())
     lock = json.loads(candidate.read_text())
@@ -161,12 +180,7 @@ def seal(repo, incoming, candidate, output):
             matches = list(incoming.rglob(name))
             if len(matches) != 1 or matches[0].is_symlink():
                 raise ValueError('Missing native acceptance: ' + name)
-            evidence = json.loads(matches[0].read_text())
-            if kind == 'engine':
-                if set(evidence) != {slug} or not evidence[slug] or any(v is not True for v in evidence[slug].values()):
-                    raise ValueError('Engine round trip did not pass')
-            elif evidence.get('private_x11_startup') is not True or evidence.get('no_tcp_udp_listener') is not True:
-                raise ValueError('GUI/listener acceptance did not pass')
+            validate_evidence(app, kind, json.loads(matches[0].read_text()))
             target = output / name; shutil.copyfile(matches[0], target); files.append(target)
     verify_family(scratch, binary)
     target = output / 'source.json'; shutil.copyfile(candidate, target); files.append(target)
