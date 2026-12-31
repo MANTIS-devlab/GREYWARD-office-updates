@@ -311,6 +311,21 @@ def upload(api, release, files):
             raise ValueError('Uploaded asset digest mismatch')
 
 
+def publish_draft(api, release, lock):
+    """Replace the transfer job's private note in the same request that opens the draft."""
+    if not release['draft']:
+        return
+    versions = {app['slug']: app['version'] for app in lock['applications']}
+    body = (f"Writer {versions['writer']} · Sheets {versions['sheets']} · "
+            f"Slides {versions['slides']} · PDF {versions['pdf']}\n\n"
+            "On GREYWARD, open **Security Center → Updates** and check for updates. "
+            "The signed channel offers each generation after verification.\n\n"
+            "This archive includes signed RPMs, corresponding sources and build records. "
+            "GREYWARD Office is based on the [ArtCraft projects](https://github.com/storytold).")
+    api.request('/releases/' + str(release['id']), 'PATCH',
+                {'draft': False, 'prerelease': True, 'make_latest': 'false', 'body': body})
+
+
 def publish(repo, api, incoming, candidate, output, home, now):
     policy = load_policy(repo)
     if not policy['enabled']: raise ValueError('Publication policy is disabled')
@@ -344,9 +359,7 @@ def publish(repo, api, incoming, candidate, output, home, now):
     if not release:
         release = api.request('/releases', 'POST', {'tag_name': tag, 'target_commitish': os.environ['GITHUB_SHA'],
             'name': 'GREYWARD Office generation ' + str(lock['rpmRelease']), 'draft': True,
-            'prerelease': True, 'make_latest': 'false',
-            'body': 'Automated GREYWARD Office build, based on the ArtCraft projects. '
-                    'Availability in Update Center is controlled by the signed channel, not this release page.'})
+            'prerelease': True, 'make_latest': 'false'})
         state['pending'] = {'tag': tag, 'releaseId': release['id'], 'createdAt': timestamp(now), 'tagCommit': os.environ['GITHUB_SHA']}
         api.commit({STATE: encode(state)}, 'Track candidate Office release before uploads')
     files = [p for p in bundle.iterdir() if p.is_file()]
@@ -355,8 +368,7 @@ def publish(repo, api, incoming, candidate, output, home, now):
     for item in release['assets']:
         if item['name'].startswith(tuple('stage-' + s + '--' for s in SLUGS)):
             api.request('/releases/assets/' + str(item['id']), 'DELETE')
-    if release['draft']:
-        api.request('/releases/' + str(release['id']), 'PATCH', {'draft': False, 'prerelease': True, 'make_latest': 'false'})
+    publish_draft(api, release, lock)
     # The generation is public but not offered until every anonymous byte is verified.
     for p in files:
         api.download(f'https://github.com/{REPOSITORY}/releases/download/{tag}/{p.name}', output / ('readback-' + p.name), digest(p))

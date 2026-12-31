@@ -902,6 +902,26 @@ class TransportTests(unittest.TestCase):
 
 
 class OrchestrationTests(unittest.TestCase):
+    def test_publication_replaces_staging_note_without_changing_channel_policy(self):
+        import release
+        from unittest.mock import Mock
+        api = Mock()
+        lock = json.loads((AUTOMATION.parent / 'source.json').read_text())
+        draft = dict(id=45, draft=True, body='Private staging')
+        release.publish_draft(api, draft, lock)
+        api.request.assert_called_once()
+        route, method, fields = api.request.call_args.args
+        self.assertEqual((route, method), ('/releases/45', 'PATCH'))
+        body = fields['body']
+        self.assertEqual(fields, dict(draft=False, prerelease=True, make_latest='false', body=body))
+        self.assertNotIn('Private staging', body)
+        self.assertIn('Security Center → Updates', body)
+        for app in lock['applications']:
+            name = 'PDF' if app['slug'] == 'pdf' else app['slug'].title()
+            self.assertIn(name + ' ' + app['version'], body)
+        release.publish_draft(api, dict(id=45, draft=False), lock)
+        api.request.assert_called_once()
+
     def test_artifact_budget_accepts_larger_app_and_rejects_an_oversize_upload(self):
         import os
         import transfer
