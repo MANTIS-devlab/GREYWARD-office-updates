@@ -27,7 +27,7 @@
       "accent": "#739EBF",
       "category": "WordProcessor",
       "patch": "patches/wordcraft-desktop.patch",
-      "patchSha256": "2aa117b54a7fccd24933bf428085dc9d5804ad53fb6a31d128548b7ff862ad75",
+      "patchSha256": "8ec2ec007c4f3e9d242bcc5b29a54459e8e2c5bd6301446f2ab599da216218ac",
       "adaptedInputs": {
         "apps/wordcraft/src/default_apps.rs": "ae261ef35f4556307f58fad20149b34812aeedbd2ab54dad1146a07e10e3d2ed",
         "apps/wordcraft/src/main.rs": "8d33f550c1fcfedd0158ea3d8ff3357fa6e07df983fce0d6653bd547b1d82d80",
@@ -40,6 +40,7 @@
         "crates/ui-egui/src/lib.rs": "ae03c08622978929d0f9ce19db6217cf004cbcb564639dba029f85b22db8d8b0",
         "crates/ui-egui/src/os_window.rs": "6025e61440b9cca077b56f47bc27c32b8d4c1cce7d30908945f5b2bbbe914d96",
         "crates/ui-egui/src/prefs.rs": "796777ca8172ea72fbda09890fdccb1812c4648c84b2e496e6ce31df3442b8ea",
+        "crates/ui-egui/src/tests/chrome.rs": "c186da5e7667174410a535fafa0115799741dcaf1ff88ca474bb19135f8ed834",
         "crates/ui-egui/src/tests.rs": "1f83076c5ca654ceadcae307ae9f284f356b3c39ac07387c45a809be478251cb",
         "crates/ui-egui/src/theme/legacy.rs": "844a18a4fa17431e52cf2925ccb7b35f2b477dc0b1536417f9740d81500b9b9b",
         "crates/ui-egui/src/updates_ui.rs": "fe5cd9cb3c3dc361d37fa735f9ed7bb3c72c37a5ed621c475efa671979948b9a",
@@ -77,7 +78,7 @@
       "accent": "#70B395",
       "category": "Spreadsheet",
       "patch": "patches/gridcraft.patch",
-      "patchSha256": "ae4083cc7a82ca6dab9538fe864505f9c4c02c5fe3576496a610458a7b961b82",
+      "patchSha256": "d83f2c9024c805544a99e9865ad5c606b519a397cdfc67697bf9e4fcd29c51d7",
       "adaptedInputs": {
         "apps/gridcraft/src/main.rs": "6891d84fb5e28935f7d0abbb2847db8e239b42bb817c9feb042ab6f2df490af6",
         "apps/gridcraft/src/native_menu.rs": "17fcd96b2300003cb45e73286bfd53b44d8e8a099e671a69182bd24f038d2dc3",
@@ -152,7 +153,7 @@
       "accent": "#CF747D",
       "category": "Viewer",
       "patch": "patches/pdfcraft.patch",
-      "patchSha256": "1dea8ff05ff6cf6cc53a5c171b00438336c6f9bc43b45ab5c3c30cdd009b456d",
+      "patchSha256": "32ed07abd0b89ea94e0668d76e8861888029d28b18a47b21bedb20dee19e2f65",
       "adaptedInputs": {
         "apps/pdfcraft/src/main.rs": "2e8dc243e62129c737ae4d7c19afee732f6f4bdfde5c68be3da77d545e915fb6",
         "apps/pdfcraft/src/single_instance.rs": "9aa641dd6e70639538863293dd1b5ffc087222a6f3855810c83457ef3abf316a",
@@ -236,7 +237,7 @@
       "accent": "#C68D5F",
       "category": "Presentation",
       "patch": "patches/deckcraft.patch",
-      "patchSha256": "c2eb18fa00bc3c3d789d42b5b912cfcc18fc84b6c3cd511c4e20d7a94dd10e9e",
+      "patchSha256": "9bb221b0c298c06d418b790383ad0aee05ae6f6025aabb2bc9cba9bb2edcfd24",
       "adaptedInputs": {
         "crates/ui-egui/src/app/files.rs": "fd5b270f7f3f5a1f3cfeb492cb67c5634e76acfa5bd84a2912da1b64f97f1f9a",
         "crates/ui-egui/src/app.rs": "f6a850dc16e6f63e5aa444d0f845cad9aed9ccdf047d1d7f9289d3f5ce2d3025",
@@ -291,7 +292,7 @@
   "integrationSources": {
     "packaging/greyward-office/prepare.py": "baa073f948be0c87d1baea1e94977f1c1100be383b5aae4ff5937af587a67cb4",
     "packaging/greyward-office/build.py": "34dfc581dc3e785368305dac0878f5b730f7a966c20fcd75c64a2d171893764e",
-    "packaging/greyward-office/office.spec.in": "76ccac9ec75bb3f0f00b9b7adaa9ad26e810cff3e7c17d9277f124b4d6ead0cc",
+    "packaging/greyward-office/office.spec.in": "92fd816c4fb14e995be86d5139b260637a2c71343707348188d0783a950499e5",
     "packaging/greyward-office/licenses/CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
     "packaging/greyward-office/artwork.py": "3a27ac82f6901f66671d51559a4db75f2fb0814488cbfb6d49fb8162e2fded05",
     "packaging/greyward-office/verify-inputs.py": "130836be977dfbf9b7d819aa2692a3ad2322d1c944b385c723bb15ef68595c75",
@@ -305,8 +306,8 @@
     "packaging/greyward-office/automation/workflow.yml": "6132b6840d5e7981711077ee30233175da1a860f71f7ebf5a54568e7fc6a5e3c",
     "packaging/greyward-office/graphite.rs": "c9105345ea3e38e9ba08b6dd1e49909ac93ce0b16f6dc6af9f77335cf88e5dca",
     "packaging/greyward-office/graphite-colors.rs": "38847666979dbd15a99c4587b18ca49ba97e29b9df4a612df613409ab5100b83",
-    "packaging/greyward-office/graphite.json": "1c602be426c7f63974326b33046c48dac4cda7238da28102a0fb603d06d303a1",
-    "packaging/greyward-office/automation/gui-check.py": "3c7429ea1828cd2d750620c0ebc58b91873a0109ee68752690e815db951a822d",
+    "packaging/greyward-office/graphite.json": "0ebc8ca40593776ac6fa0e1d711f0f91490e1c625c0f1c260f1ed7a391ec4255",
+    "packaging/greyward-office/automation/gui-check.py": "894eb20950727d4762ac2e496135009453270c6072e80028c5b700304b586ddd",
     "packaging/greyward-office/automation/transfer.py": "78530caac0170ddd06940ff87de562a846a456a6e6693878632e1cb31de86144"
   }
 }

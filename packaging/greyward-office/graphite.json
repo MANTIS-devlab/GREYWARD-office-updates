@@ -34,8 +34,8 @@
     "line.focus": "#2f5c70",
     "state.selected": "#cddce5",
     "state.selected_hover": "#bfcedb",
-    "state.hover": "#dde6ec",
-    "state.pressed": "#cedbe4",
+    "state.hover": "#e0e9f1",
+    "state.pressed": "#d4e2eb",
     "accent.strong": "#2c4050",
     "accent.strong_hover": "#344e61",
     "accent.strong_pressed": "#233542",
@@ -64,7 +64,7 @@
     "accent.strong": "#253340",
     "accent.strong_hover": "#344758",
     "accent.strong_pressed": "#1d2a35",
-    "line.control_edge": "#83939f"
+    "line.control_edge": "#798995"
   },
   "apps": {
     "wordcraft": {

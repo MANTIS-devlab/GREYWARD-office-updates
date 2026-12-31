@@ -14,7 +14,17 @@ diff --git a/apps/wordcraft/src/default_apps.rs b/apps/wordcraft/src/default_app
 diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
 --- a/apps/wordcraft/src/main.rs
 +++ b/apps/wordcraft/src/main.rs
-@@ -997,3 +997,3 @@
+@@ -946,5 +946,8 @@
+         let shell = ShellInfo::current().backend(if x11 { Backend::X11 } else { Backend::from_env() });
++        let system = SystemReader::start(wake);
++        // Seed the empty reader only. Portal and window-system events take precedence.
++        system.report_theme(craft::platform::appearance::Theme::Dark);
+         let mut spec = InstallSpec::new(shell, Arc::new(SystemWindows))
+             .app_id(wordcraft_ui_egui::os_window::app_id())
+-            .system(SystemReader::start(wake))
++            .system(system)
+             .clipboard(Clipboard::new(SystemClipboard::new().decoder(decode_png)))
+@@ -997,3 +1000,3 @@
          } else {
 -            app.set_startup_update_check(true);
 +            app.set_startup_update_check(false);
@@ -135,6 +145,14 @@ diff --git a/crates/ui-egui/src/prefs.rs b/crates/ui-egui/src/prefs.rs
 -            show_discord: true,
 +            show_discord: false,
              author: None,
+diff --git a/crates/ui-egui/src/tests/chrome.rs b/crates/ui-egui/src/tests/chrome.rs
+--- a/crates/ui-egui/src/tests/chrome.rs
++++ b/crates/ui-egui/src/tests/chrome.rs
+@@ -353,3 +353,3 @@
+     assert!(!a.has_document(), "for an empty window, not a blank document");
+-    assert_eq!(a.window_title(), "WordCraft", "the window is titled with the app alone");
++    assert_eq!(a.window_title(), "Writer", "the window is titled with the app alone");
+     // The ribbon's commands are off, but Help, the File tab and the settings work.
 diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
 --- a/crates/ui-egui/src/tests.rs
 +++ b/crates/ui-egui/src/tests.rs

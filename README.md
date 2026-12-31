@@ -22,8 +22,10 @@ frame holds the app's shortcuts, tabs or document commands.
 
 The [Office palette](packaging/greyward-office/graphite.json) pairs graphite
 and silver surfaces with the colours of the four application icons. Writer
-uses blue, Sheets green, Slides copper and PDF rose. Light and dark modes
-share the same layout. Changing the interface leaves document colours,
+uses blue, Sheets green, Slides copper and PDF rose. A fresh profile
+defaults to dark graphite. In System mode, Writer and PDF follow the
+desktop's colour preference when it supplies one. Existing profiles keep
+their saved appearance. Changing the interface leaves document colours,
 print settings and presentation themes alone.
 
 ## How a generation is published
@@ -33,6 +35,10 @@ retry after 24 hours. A repaired source lock or build recipe can retry a
 failed cycle once on the next run. Discovery checks up to 20 releases in
 small pages and verifies the official latest stable release when nightlies
 fill the listing.
+
+Each RPM build checks the embedded light and dark palettes. Native tests
+cover Writer's window titles and theme settings, Sheets' formula contrast,
+Slides' controls and PDF's pinned tools. A missing required test fails the build.
 
 Each packaged application starts on a private X11 display with networking
 disabled. The release checks verify its desktop ID, request for native

@@ -851,7 +851,7 @@ diff --git a/crates/ui-egui/src/theme/font_setup.rs b/crates/ui-egui/src/theme/f
 diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 --- a/crates/ui-egui/src/theme.rs
 +++ b/crates/ui-egui/src/theme.rs
-@@ -206,4 +206,39 @@
+@@ -206,4 +206,40 @@
  impl Tokens {
 +    // Map only interface colours. Preserve all document and editing semantics.
 +    fn graphite(self) -> Self {
@@ -877,7 +877,8 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 +            header_sel_bg: ink(c.accent.soft),
 +            header_sel_text: ink(c.accent.on_soft),
 +            header_all_bg: ink(c.surface.chrome),
-+            input_bg: ink(c.surface.sunken),
++            // The light reference and code colours are also drawn on white paper.
++            input_bg: ink(if self.dark { c.surface.sunken } else { c.surface.raised }),
 +            input_border: ink(c.line.control_edge),
 +            tab_bar: ink(c.surface.chrome),
 +            tab_active: ink(c.surface.raised),
@@ -892,12 +893,12 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 -        Tokens::palette(false)
 +        Tokens::palette(false).graphite()
      }
-@@ -211,3 +246,3 @@
+@@ -211,3 +247,3 @@
      pub fn dark() -> Tokens {
 -        Tokens::palette(true)
 +        Tokens::palette(true).graphite()
      }
-@@ -353,2 +388,5 @@
+@@ -353,2 +389,5 @@
          v.widgets.active.weak_bg_fill = t.pressed;
 +        v.widgets.open.weak_bg_fill = t.window;
 +        v.window_stroke = Stroke::new(1.0, t.ribbon_border);

@@ -149,8 +149,8 @@ def validate_evidence(app, kind, evidence):
         if (evidence.get('app_id') != app['appId'] or evidence.get('private_x11_startup') is not True
                 or evidence.get('no_tcp_udp_listener') is not True):
             raise ValueError('Window identity, startup or listener check failed for ' + slug)
-        if evidence.get('native_titlebar_requested') is not True or evidence.get('rendered_palette') not in ('dark', 'light'):
-            raise ValueError('Native frame and Office colours were not verified for ' + slug)
+        if evidence.get('native_titlebar_requested') is not True or evidence.get('rendered_palette') != 'dark':
+            raise ValueError('Native frame and default Graphite appearance were not verified for ' + slug)
     else:
         raise ValueError('Unknown Office evidence type')
 

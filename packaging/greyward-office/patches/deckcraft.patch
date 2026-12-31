@@ -184,12 +184,15 @@ diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
 diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 --- a/crates/ui-egui/src/theme.rs
 +++ b/crates/ui-egui/src/theme.rs
-@@ -55,2 +55,32 @@
+@@ -55,2 +55,35 @@
  impl Tokens {
 +    // Map only interface colours. Preserve all document and editing semantics.
 +    fn graphite(self) -> Self {
 +        use crate::greyward::ink;
 +        let Some(c) = crate::greyward::colors(self.dark) else { return self };
++        // Filled controls have no outline. Keep separation from the panel in every state.
++        let edge = ink(c.line.control_edge);
++        let chrome = ink(c.surface.chrome);
 +        Self {
 +            chrome: ink(c.surface.chrome),
 +            card: ink(c.surface.raised),
@@ -209,20 +212,20 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 +            contextual: ink(c.accent.text),
 +            selection: ink(c.accent.solid),
 +            field_bg: ink(c.surface.sunken),
-+            control: ink(c.surface.control),
-+            control_hover: ink(c.state.hover),
-+            control_pressed: ink(c.state.pressed),
++            control: edge.lerp_to_gamma(chrome, 0.08),
++            control_hover: edge.lerp_to_gamma(chrome, 0.04),
++            control_pressed: edge,
 +            ..self
 +        }
 +    }
 +
      pub fn light() -> Self {
-@@ -85,3 +115,3 @@
+@@ -85,3 +118,3 @@
              shadow: Color32::from_black_alpha(28),
 -        }
 +        }.graphite()
      }
-@@ -112,8 +142,8 @@
+@@ -112,8 +145,8 @@
              text_selection: Color32::from_rgba_unmultiplied(0x5A, 0x8F, 0xE0, 90),
 -            field_bg: Color32::from_rgb(0x2A, 0x2A, 0x2A),
 -            control: Color32::from_rgb(0x2A, 0x2A, 0x2A),
@@ -236,7 +239,7 @@ diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
 -        }
 +        }.graphite()
      }
-@@ -280,3 +310,3 @@
+@@ -280,3 +313,3 @@
  pub fn root_env() -> craft::ui::runtime::env::RootEnv {
 -    let mut root = craft::ui::runtime::env::RootEnv::new();
 +    let mut root = crate::greyward::apply(craft::ui::runtime::env::RootEnv::new());

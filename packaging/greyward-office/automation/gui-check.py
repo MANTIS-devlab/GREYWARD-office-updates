@@ -59,7 +59,10 @@ def rendered_palette(framebuffer, palette):
 def check(binary, output, app_id):
     with tempfile.TemporaryDirectory(prefix='office-gui-') as temporary:
         root = Path(temporary)
-        env = dict(os.environ, HOME=str(root), DISPLAY=':99', XDG_RUNTIME_DIR=str(root), LIBGL_ALWAYS_SOFTWARE='1')
+        env = dict(os.environ, HOME=str(root), DISPLAY=':99', XDG_RUNTIME_DIR=str(root),
+                   XDG_CONFIG_HOME=str(root / 'config'), XDG_CACHE_HOME=str(root / 'cache'),
+                   XDG_DATA_HOME=str(root / 'data'), XDG_STATE_HOME=str(root / 'state'),
+                   LIBGL_ALWAYS_SOFTWARE='1')
         for key in list(env):
             if key.endswith('_CONTROL_PORT') or key in ('GH_TOKEN', 'GITHUB_TOKEN'):
                 env.pop(key)
@@ -86,11 +89,11 @@ def check(binary, output, app_id):
                         if not requests_frame(properties):
                             raise ValueError('Office window disabled native controls: ' + app_id)
                         mode = rendered_palette(root / 'Xvfb_screen0', palette)
-                        if mode:
+                        if mode == 'dark':
                             break
                     time.sleep(.5)
                 else:
-                    raise ValueError('No matching Office window with the GREYWARD palette appeared within 30 seconds')
+                    raise ValueError(f'No fresh GREYWARD Graphite window within 30 seconds: {app_id} (saw {mode})')
         finally:
             if app:
                 app.terminate()

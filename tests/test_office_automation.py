@@ -108,12 +108,13 @@ class GraphiteTests(unittest.TestCase):
         from seal import validate_evidence
         app = self.inputs['applications'][0]
         record = dict(app_id=app['appId'], private_x11_startup=True, no_tcp_udp_listener=True,
-                      native_titlebar_requested=True, rendered_palette='light')
+                      native_titlebar_requested=True, rendered_palette='dark')
         validate_evidence(app, 'gui', record)
         for key in record:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 validate_evidence(app, 'gui', {k: v for k, v in record.items() if k != key})
-        for change in (dict(app_id='other'), dict(native_titlebar_requested=False), dict(rendered_palette='upstream')):
+        for change in (dict(app_id='other'), dict(native_titlebar_requested=False),
+                       dict(rendered_palette='light'), dict(rendered_palette='upstream')):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_evidence(app, 'gui', {**record, **change})
 

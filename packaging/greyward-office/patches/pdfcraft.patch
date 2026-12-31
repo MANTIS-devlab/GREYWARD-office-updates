@@ -17,12 +17,17 @@ diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
 +        // The same native policy must survive renderer fallback and saved integrated-frame preferences.
 +        let requires_native_frame = cfg!(target_os = "linux") || compatibility_frame::requires_native_frame(windows_build, renderer);
          let pref = if requires_native_frame { craft::window::policy::TitleBarPref::System } else { title_bar };
-@@ -719,3 +720,3 @@
+@@ -608,2 +609,4 @@
+     let system = craft::ui::runtime::env::SystemReader::start(move || ctx.request_repaint());
++    // Seed the empty reader only. Portal and window-system events take precedence.
++    system.report_theme(craft::platform::appearance::Theme::Dark);
+     #[cfg(target_os = "windows")]
+@@ -719,3 +722,3 @@
          }
 -        app.set_startup_update_check(!is_nightly());
 +        app.set_startup_update_check(false);
          app.printer_source = Some(pdfcraft_ui_egui::system_printers());
-@@ -1085,3 +1086,3 @@
+@@ -1085,3 +1088,3 @@
          assert_eq!(app_id(), APP_ID);
 -        assert_eq!(app_title(), "PdfCraft");
 +        assert_eq!(app_title(), "PDF");
