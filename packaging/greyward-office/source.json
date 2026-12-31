@@ -1,6 +1,6 @@
 {
   "schema": "greyward.office-sources/v1",
-  "rpmRelease": 58,
+  "rpmRelease": 63,
   "fedora": 44,
   "architecture": "x86_64",
   "toolchain": {

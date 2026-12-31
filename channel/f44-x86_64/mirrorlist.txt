@@ -1,1 +1,1 @@
-https://raw.githubusercontent.com/MANTIS-devlab/GREYWARD-office-updates/7a7bcb7d224bb514daad2d7a0d428d8a0635e832/snapshots/office-f44-x86_64-g57/
+https://raw.githubusercontent.com/MANTIS-devlab/GREYWARD-office-updates/c4a62aadc109cbf66e5730e9f5b01d3fc9a377a0/snapshots/office-f44-x86_64-g63/

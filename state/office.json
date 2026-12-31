@@ -3,9 +3,9 @@
   "attemptRecipeSha256": "dd8874d09d5d8abbce832b7c9ef2414ebfa489e23e62b00fc65229939226fac5",
   "attemptRun": "52963907054",
   "attemptSourceManifestSha256": "a1b375f29d6848db8e19ee992aa504cba2c54d6aa273899885ad4e25f5cf3bcd",
-  "channelVerified": "office-f44-x86_64-g57",
-  "completedCycle": 9,
-  "current": "office-f44-x86_64-g57",
+  "channelVerified": null,
+  "completedCycle": 10,
+  "current": "office-f44-x86_64-g63",
   "epoch": "2026-10-27T21:08:51Z",
   "generations": [
     {
@@ -14,7 +14,8 @@
       "publishedAt": "2026-12-01T02:16:32Z",
       "releaseId": 464132469,
       "tag": "office-f44-x86_64-g40",
-      "tagCommit": "51ca83cba3bb396afa37e39f0cc0e80eab71d4c9"
+      "tagCommit": "51ca83cba3bb396afa37e39f0cc0e80eab71d4c9",
+      "withdrawnAt": "2026-12-31T16:18:08Z"
     },
     {
       "generation": 41,
@@ -31,19 +32,22 @@
       "releaseId": 495970387,
       "tag": "office-f44-x86_64-g57",
       "tagCommit": "73c7b79fc5d74288c0cba3e4193c1349af404f92"
+    },
+    {
+      "generation": 63,
+      "inventorySha256": "aebf5219930d1930f58b4a9c19e4099e59e45cacc31706cbf4ebb40f10a25e5e",
+      "publishedAt": "2026-12-31T16:18:08Z",
+      "releaseId": 505402777,
+      "tag": "office-f44-x86_64-g63",
+      "tagCommit": "3a02bc97db7fffd053e493696a3c95e05533b90c"
     }
   ],
   "lastAttempt": "2026-12-31T12:23:10Z",
-  "lastVerifiedAt": "2026-12-24T12:18:33Z",
-  "metadataCommit": "7a7bcb7d224bb514daad2d7a0d428d8a0635e832",
+  "lastVerifiedAt": "2026-12-31T16:18:08Z",
+  "metadataCommit": "c4a62aadc109cbf66e5730e9f5b01d3fc9a377a0",
   "nextGeneration": 64,
-  "pending": {
-    "createdAt": "2026-12-31T13:34:44Z",
-    "releaseId": 505402777,
-    "tag": "office-f44-x86_64-g63",
-    "tagCommit": "3a02bc97db7fffd053e493696a3c95e05533b90c"
-  },
+  "pending": null,
   "reservedGeneration": 63,
   "schema": "greyward.office-automation-state/v1",
-  "sourceManifestSha256": "99066d033bacd4392facd7998c55a48d8ec3d136c99ca98e481ba060f5526fc1"
+  "sourceManifestSha256": "49cf7cfa228ac0ab5a2d385eb0331c2e63724bfd19df6edf9f0ef7e9bef57d7c"
 }
